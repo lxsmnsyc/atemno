@@ -187,7 +187,12 @@ export default function Search(): JSX.Element {
     },
   );
 
+  // The dialog renders in the browser only, after hydration. A prerendered
+  // copy hydrates without its input handler, so typing finds nothing.
+  const [mounted, setMounted] = createSignal(false);
+
   onSettled(() => {
+    setMounted(true);
     function onKeyDown(event: KeyboardEvent): void {
       const target = event.target;
       const typing =
@@ -207,89 +212,93 @@ export default function Search(): JSX.Element {
   });
 
   return (
-    <CommandBar
-      class="search"
-      isOpen={searchOpen()}
-      onOpen={open}
-      onClose={() => {
-        setSearchOpen(false);
-      }}
-    >
-      <CommandBarOverlay class="search-overlay" />
-      <CommandBarPanel class="search-panel">
-        <CommandBarTitle class="visually-hidden">
-          Search the docs
-        </CommandBarTitle>
-        <CommandBarDescription class="visually-hidden">
-          Type to search, use the arrow keys to move, and press Enter to open a
-          result.
-        </CommandBarDescription>
-        <Command<Result>
-          class="search-command"
-          defaultValue={undefined}
-          by={(a, b) => a.id === b.id}
-          // Results come from the index already filtered.
-          matchBy={() => true}
-          onChange={go}
-        >
-          <div class="search-input-row">
-            <SearchIcon />
-            <CommandInput
-              class="search-input"
-              placeholder="Search the docs"
-              onInput={event => {
-                setQuery(event.currentTarget.value);
-              }}
-              onKeyDown={event => {
-                // Results arrive after the query changes, so the first one
-                // may not be active yet. Enter then opens it.
-                if (
-                  event.key === 'Enter' &&
-                  !event.currentTarget.getAttribute('aria-activedescendant')
-                ) {
-                  go(results()[0]);
-                }
-              }}
-            />
-            <kbd class="kbd">Esc</kbd>
-          </div>
-          <CommandOptions class="search-results">
-            {() => (
-              <>
-                <SearchGlide />
-                <For each={results()}>
-                  {result => (
-                    <CommandOption class="search-result" value={result}>
-                      {isSection(result) ? <HashIcon /> : <FileIcon />}
-                      <span class="search-result-body">
-                        <span class="search-result-title">
-                          {result.heading}
-                          <Show when={isSection(result)}>
-                            <span class="search-result-page">
-                              {result.page}
-                            </span>
-                          </Show>
+    <Show when={mounted()}>
+      <CommandBar
+        class="search"
+        // Kept mounted while closed, so the close transition can play.
+        unmount={false}
+        isOpen={searchOpen()}
+        onOpen={open}
+        onClose={() => {
+          setSearchOpen(false);
+        }}
+      >
+        <CommandBarOverlay class="search-overlay" />
+        <CommandBarPanel class="search-panel">
+          <CommandBarTitle class="visually-hidden">
+            Search the docs
+          </CommandBarTitle>
+          <CommandBarDescription class="visually-hidden">
+            Type to search, use the arrow keys to move, and press Enter to open
+            a result.
+          </CommandBarDescription>
+          <Command<Result>
+            class="search-command"
+            defaultValue={undefined}
+            by={(a, b) => a.id === b.id}
+            // Results come from the index already filtered.
+            matchBy={() => true}
+            onChange={go}
+          >
+            <div class="search-input-row">
+              <SearchIcon />
+              <CommandInput
+                class="search-input"
+                placeholder="Search the docs"
+                onInput={event => {
+                  setQuery(event.currentTarget.value);
+                }}
+                onKeyDown={event => {
+                  // Results arrive after the query changes, so the first one
+                  // may not be active yet. Enter then opens it.
+                  if (
+                    event.key === 'Enter' &&
+                    !event.currentTarget.getAttribute('aria-activedescendant')
+                  ) {
+                    go(results()[0]);
+                  }
+                }}
+              />
+              <kbd class="kbd">Esc</kbd>
+            </div>
+            <CommandOptions class="search-results">
+              {() => (
+                <>
+                  <SearchGlide />
+                  <For each={results()}>
+                    {result => (
+                      <CommandOption class="search-result" value={result}>
+                        {isSection(result) ? <HashIcon /> : <FileIcon />}
+                        <span class="search-result-body">
+                          <span class="search-result-title">
+                            {result.heading}
+                            <Show when={isSection(result)}>
+                              <span class="search-result-page">
+                                {result.page}
+                              </span>
+                            </Show>
+                          </span>
+                          <span class="search-result-text">
+                            {snippet(result.text, query())}
+                          </span>
                         </span>
-                        <span class="search-result-text">
-                          {snippet(result.text, query())}
-                        </span>
-                      </span>
-                      <ReturnIcon class="search-result-enter" />
-                    </CommandOption>
-                  )}
-                </For>
-                <Show when={results().length === 0}>
-                  <li class="search-empty" role="presentation">
-                    {query().trim()
-                      ? `No results for “${query()}”`
-                      : 'Search atoms, computeds, React hooks and more.'}
-                  </li>
-                </Show>
-              </>
-            )}
-          </CommandOptions>
-        </Command>
-      </CommandBarPanel>
-    </CommandBar>
+                        <ReturnIcon class="search-result-enter" />
+                      </CommandOption>
+                    )}
+                  </For>
+                  <Show when={results().length === 0}>
+                    <li class="search-empty" role="presentation">
+                      {query().trim()
+                        ? `No results for “${query()}”`
+                        : 'Search atoms, computeds, React hooks and more.'}
+                    </li>
+                  </Show>
+                </>
+              )}
+            </CommandOptions>
+          </Command>
+        </CommandBarPanel>
+      </CommandBar>
+    </Show>
   );
 }

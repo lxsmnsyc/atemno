@@ -5,6 +5,11 @@ test('the header button opens search with results', async ({ page }) => {
   await page.getByRole('button', { name: 'Search docs' }).click();
   await page.getByPlaceholder('Search the docs').fill('observe');
   await expect(page.locator('.search-result').first()).toBeVisible();
+
+  // Closing keeps the dialog mounted, hidden once its transition ends.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.search-panel')).toBeHidden();
+  await expect(page.locator('.search')).not.toHaveAttribute('tc-expanded');
 });
 
 test('search finds a page and opens it', async ({ page }) => {

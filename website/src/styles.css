@@ -1317,12 +1317,6 @@ pre.twinkleplop {
   transition: opacity var(--duration) var(--ease-out);
 }
 
-@starting-style {
-  .search-overlay {
-    opacity: 0;
-  }
-}
-
 .search-panel {
   position: fixed;
   top: 12vh;
@@ -1342,11 +1336,23 @@ pre.twinkleplop {
     transform var(--duration) var(--ease-out);
 }
 
-@starting-style {
-  .search-panel {
-    opacity: 0;
-    transform: translate(-50%, -8px) scale(0.98);
-  }
+/*
+ * The command bar stays mounted while closed, so closing plays the opening
+ * backward, from wherever it is. It leaves faster, with ease-in, and hides
+ * once the transition ends.
+ */
+.search:not([tc-expanded]) :is(.search-overlay, .search-panel) {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-fast) var(--ease-in),
+    transform var(--duration-fast) var(--ease-in),
+    visibility 0s linear var(--duration-fast);
+}
+
+.search:not([tc-expanded]) .search-panel {
+  transform: translate(-50%, -8px) scale(0.98);
 }
 
 .search-command {
@@ -2327,7 +2333,8 @@ sup a[data-footnote-ref] {
   padding: 0 14px;
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--surface);
+  /* A demo is a surface well, so its fields take the well fill to show. */
+  background: var(--well, var(--surface));
   box-shadow: inset 0 0 0 2px transparent;
   color: var(--text);
   font: 400 14px var(--font-sans);

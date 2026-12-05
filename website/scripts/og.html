@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- The share image. `pnpm og` renders it to public/og.png at 1200 by 630. -->
+    <style>
+      @font-face {
+        font-family: 'Bricolage Grotesque';
+        font-weight: 200 800;
+        src: url('../public/fonts/bricolage-grotesque.woff2') format('woff2');
+      }
+
+      @font-face {
+        font-family: 'Martian Mono';
+        font-weight: 100 800;
+        src: url('../public/fonts/martian-mono.woff2') format('woff2');
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      /* The light tokens of src/styles.css. */
+      :root {
+        --bg: #ebebee;
+        --bg-elevated: #ffffff;
+        --surface: #f4f4f6;
+        --surface-strong: #e2e2e6;
+        --text: #121214;
+        --muted: #55555c;
+        --ink: #121214;
+        --on-ink: #f4f4f6;
+        --on-ink-muted: #b4b4bc;
+        --accent-fill: #1ed2bd;
+        --on-accent: #121214;
+        --radius-md: 20px;
+        --radius-lg: 28px;
+        --radius-full: 999px;
+        --font-sans: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+        --font-mono: 'Martian Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+
+      body {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: 12px;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+      }
+
+      .main {
+        display: grid;
+        align-content: space-between;
+        padding: 52px;
+        border-radius: var(--radius-lg);
+        background: var(--ink);
+        color: var(--on-ink);
+      }
+
+      .name {
+        font-size: 40px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1;
+      }
+
+      h1 {
+        font-size: 84px;
+        font-weight: 800;
+        letter-spacing: -0.05em;
+        line-height: 0.94;
+      }
+
+      h1 em {
+        padding: 0 0.16em 0.04em;
+        border-radius: 0.22em;
+        background: var(--accent-fill);
+        color: var(--on-accent);
+        font-style: normal;
+      }
+
+      .url {
+        color: var(--on-ink-muted);
+        font: 400 22px var(--font-mono);
+      }
+
+      .side {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        gap: 12px;
+      }
+
+      /* The landing hero's end state: a write, one read, and what reran. */
+      .graph {
+        display: grid;
+        align-content: center;
+        gap: 10px;
+        padding: 24px;
+        border-radius: var(--radius-lg);
+        background: var(--bg-elevated);
+        font: 400 17px var(--font-mono);
+      }
+
+      .caption {
+        margin-bottom: 6px;
+        color: var(--muted);
+        font: 400 15px var(--font-mono);
+      }
+
+      .node {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 20px;
+        border-radius: var(--radius-full);
+        background: var(--surface-strong);
+        color: var(--muted);
+      }
+
+      .node b {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .node[data-ran] {
+        background: var(--accent-fill);
+        color: var(--on-accent);
+      }
+
+      .node[data-ran] b {
+        color: var(--on-accent);
+      }
+
+      .stat {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        padding: 16px 32px;
+        border-radius: var(--radius-lg);
+        background: var(--accent-fill);
+        color: var(--on-accent);
+      }
+
+      .stat b {
+        font-size: 64px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1;
+      }
+
+      .stat span {
+        font-size: 26px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="main">
+      <div class="name">atemno</div>
+      <h1>State that reruns only what you <em>read</em></h1>
+      <div class="url">atemno.pages.dev</div>
+    </section>
+
+    <section class="side" aria-hidden="true">
+      <div class="graph">
+        <div class="caption">set(price, 15), then get(label)</div>
+        <div class="node" data-ran><b>subtotal</b> reran</div>
+        <div class="node"><b>discount</b> untouched</div>
+        <div class="node" data-ran><b>total</b> reran</div>
+        <div class="node" data-ran><b>label</b> reran</div>
+      </div>
+      <div class="stat"><b>0</b><span>dependencies</span></div>
+    </section>
+  </body>
+</html>

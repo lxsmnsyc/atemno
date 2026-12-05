@@ -80,6 +80,26 @@ test('pages arrive prerendered, with their own title and description', async ({
   expect(html.match(/<meta name="description"/g)).toHaveLength(1);
 });
 
+test('pages carry absolute link preview tags', async ({ request }) => {
+  const html = await (await request.get('/docs/propagation')).text();
+
+  expect(html).toContain(
+    '<link rel="canonical" href="https://atemno.pages.dev/docs/propagation" />',
+  );
+  expect(html).toContain(
+    '<meta property="og:image" content="https://atemno.pages.dev/og.png" />',
+  );
+  expect(html).toContain(
+    '<meta property="og:title" content="How updates propagate | atemno" />',
+  );
+  expect(html).toContain(
+    '<meta name="twitter:card" content="summary_large_image" />',
+  );
+
+  const image = await request.get('/og.png');
+  expect(image.ok()).toBe(true);
+});
+
 test('the client router still navigates between prerendered pages', async ({
   page,
 }) => {
