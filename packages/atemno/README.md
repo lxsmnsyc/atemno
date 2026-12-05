@@ -64,17 +64,17 @@ function Counter() {
 
 ## Docs
 
-The documentation lives at [atemno.vercel.app](https://atemno.vercel.app).
+The documentation lives at [atemno.pages.dev](https://atemno.pages.dev).
 
-- [Quick start](https://atemno.vercel.app/docs/quick-start)
-- [Mental model](https://atemno.vercel.app/docs/mental-model)
-- [Computeds](https://atemno.vercel.app/docs/computeds)
-- [Proxy atoms](https://atemno.vercel.app/docs/proxy-atoms)
-- [Resources](https://atemno.vercel.app/docs/resources)
-- [Node lifetime](https://atemno.vercel.app/docs/node-lifetime)
-- [React](https://atemno.vercel.app/docs/react)
-- [API reference](https://atemno.vercel.app/docs/api)
-- [Compared with Jotai and Recoil](https://atemno.vercel.app/docs/comparison)
+- [Quick start](https://atemno.pages.dev/docs/quick-start)
+- [Mental model](https://atemno.pages.dev/docs/mental-model)
+- [Computeds](https://atemno.pages.dev/docs/computeds)
+- [Proxy atoms](https://atemno.pages.dev/docs/proxy-atoms)
+- [Resources](https://atemno.pages.dev/docs/resources)
+- [Node lifetime](https://atemno.pages.dev/docs/node-lifetime)
+- [React](https://atemno.pages.dev/docs/react)
+- [API reference](https://atemno.pages.dev/docs/api)
+- [Compared with Jotai and Recoil](https://atemno.pages.dev/docs/comparison)
 
 ## Sponsors
 
