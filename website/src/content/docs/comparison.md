@@ -1,6 +1,7 @@
 ---
 title: Compared with Jotai and Recoil
 description: All three split state into atoms and derive the rest. They differ in where the state lives, how atoms are named, and when state is let go.
+type: concept
 ---
 
 ## At a glance
@@ -15,7 +16,7 @@ description: All three split state into atoms and derive the rest. They differ i
 | Grouped writes     | `action`, bound to a domain                   | Write functions on atoms              | `useRecoilCallback` and transactions |
 | Async and Suspense | `resource`, with Suspense in React            | Promises with Suspense                | Async selectors with Suspense        |
 | State lifetime     | Released once nothing tracks it               | As long as the store                  | As long as the root                  |
-| Maturity           | Not released yet                              | Stable, widely used                   | No longer under active development   |
+| Maturity           | Before 1.0, so the API can still change       | Stable, widely used                   | No longer under active development   |
 
 ## A counter
 
@@ -280,10 +281,17 @@ store.get(countAtom); // 5, the store keeps it
 
 ## Beyond React
 
-The atemno core has no React in it. Every demo on this site uses no framework at all, just [one subscription writing to the DOM](./other-frameworks.md). Jotai's store also works on its own, through `get`, `set` and `sub`, as the lifetime example shows. Recoil has no supported way to read or write state outside a `RecoilRoot`.
+The atemno core has no React in it. Every demo on this site uses no framework at all. Each is [one subscription writing to the DOM](./other-frameworks.md). Jotai's store also works on its own, through `get`, `set` and `sub`, as the lifetime example shows. Recoil has no supported way to read or write state outside a `RecoilRoot`.
 
 ## When to pick the others
 
-Pick Jotai. It is stable, it has a large community, and its async support has been used in production for years. atemno's resources are new, and atemno has not had a release.
+Pick Jotai. It is stable, it has a large community, and its async support has been used in production for years. atemno's resources are new, and atemno is below 1.0, so its API can still change in a minor release.
 
 Recoil is worth reading for its ideas, but it is no longer under active development, so it is not where new work should start.
+
+## Related
+
+- [Mental model](./mental-model.md)
+- [Keyed state](./keyed-state.md)
+- [Node lifetime](./node-lifetime.md)
+- [Quick start](./quick-start.md)

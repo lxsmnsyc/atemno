@@ -1,4 +1,5 @@
 import type { JSX } from '@solidjs/web';
+import { MinusIcon, PlusIcon } from './Icons';
 
 /** A labelled number with buttons either side of it. */
 export function Stepper(props: {
@@ -18,23 +19,29 @@ export function Stepper(props: {
       <div class="stepper">
         <button
           type="button"
+          class="icon-button"
+          data-size="sm"
           aria-label={`Decrease ${props.label}`}
+          title={`Decrease ${props.label}`}
           disabled={atMin()}
           onClick={() => {
             props.onChange(props.value - step());
           }}
         >
-          −
+          <MinusIcon />
         </button>
         <output>{props.value}</output>
         <button
           type="button"
+          class="icon-button"
+          data-size="sm"
           aria-label={`Increase ${props.label}`}
+          title={`Increase ${props.label}`}
           onClick={() => {
             props.onChange(props.value + step());
           }}
         >
-          +
+          <PlusIcon />
         </button>
       </div>
     </div>

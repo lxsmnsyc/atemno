@@ -52,7 +52,7 @@ test('the home page, the explorer and the 404 page render cleanly', async ({
 
   await page.goto('/');
   await expect(page.locator('.hero-title')).toBeVisible();
-  await expect(page.locator('.graph-view')).toBeVisible();
+  await expect(page.locator('.hero .graph-view')).toBeVisible();
 
   await page.goto('/explorer');
   await expect(page.locator('h1')).toHaveText('Watch the graph work');
@@ -78,6 +78,26 @@ test('pages arrive prerendered, with their own title and description', async ({
   expect(html).toContain('<h1>How updates propagate</h1>');
   expect(html).toContain('class="graph-view"');
   expect(html.match(/<meta name="description"/g)).toHaveLength(1);
+});
+
+test('pages carry absolute link preview tags', async ({ request }) => {
+  const html = await (await request.get('/docs/propagation')).text();
+
+  expect(html).toContain(
+    '<link rel="canonical" href="https://atemno.pages.dev/docs/propagation" />',
+  );
+  expect(html).toContain(
+    '<meta property="og:image" content="https://atemno.pages.dev/og.png" />',
+  );
+  expect(html).toContain(
+    '<meta property="og:title" content="How updates propagate | atemno" />',
+  );
+  expect(html).toContain(
+    '<meta name="twitter:card" content="summary_large_image" />',
+  );
+
+  const image = await request.get('/og.png');
+  expect(image.ok()).toBe(true);
 });
 
 test('the client router still navigates between prerendered pages', async ({

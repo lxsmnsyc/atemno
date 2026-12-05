@@ -13,6 +13,12 @@ const LINK_PATTERN = /href="(\/[^"#?]*)/g;
 const TRAILING_SLASH = /\/$/;
 const ROOT = '<div id="root"></div>';
 
+// Link previews need absolute URLs. `SITE_URL` overrides the production
+// domain, for a preview or another host.
+const SITE_URL = process.env.SITE_URL ?? 'https://atemno.pages.dev';
+const IMAGE_ALT =
+  'atemno: state that reruns only what you read. After a write and one read, three of four computeds reran.';
+
 const server = (await import(path.join(SERVER, 'entry-server.js'))) as {
   render: (url: string, manifest: AssetManifest) => Promise<RenderedPage>;
 };
@@ -54,7 +60,37 @@ function withoutLinksIn(source: string, head: string): string {
   );
 }
 
-function toDocument(page: RenderedPage): string {
+/**
+ * The canonical link, the Open Graph tags and a large-image card. Every page
+ * shares `public/og.png`, rendered by `pnpm og`. The 404 page has no URL of
+ * its own, so it gets no canonical link.
+ */
+function shareTags(page: RenderedPage, pathname: string | undefined): string {
+  const image = new URL('/og.png', SITE_URL).href;
+  const tags = [
+    ['og:type', 'website'],
+    ['og:site_name', 'atemno'],
+    ['og:title', page.title],
+    ['og:description', page.description],
+    ['og:image', image],
+    ['og:image:width', '1200'],
+    ['og:image:height', '630'],
+    ['og:image:alt', IMAGE_ALT],
+  ];
+  let head = '';
+  if (pathname) {
+    const url = new URL(pathname, SITE_URL).href;
+    head += `<link rel="canonical" href="${escapeHTML(url)}" />`;
+    tags.push(['og:url', url]);
+  }
+  for (const [property, content] of tags) {
+    head += `<meta property="${property}" content="${escapeHTML(content)}" />`;
+  }
+  head += '<meta name="twitter:card" content="summary_large_image" />';
+  return head;
+}
+
+function toDocument(page: RenderedPage, pathname?: string): string {
   let html = template;
   html = replaceOnce(
     html,
@@ -69,7 +105,7 @@ function toDocument(page: RenderedPage): string {
   html = replaceOnce(
     html,
     '</head>',
-    `${withoutLinksIn(template, page.head)}</head>`,
+    `${shareTags(page, pathname)}${withoutLinksIn(template, page.head)}</head>`,
   );
   return replaceOnce(html, ROOT, `<div id="root">${page.html}</div>`);
 }
@@ -82,10 +118,14 @@ function isPage(pathname: string): boolean {
   return !path.extname(pathname);
 }
 
-async function write(file: string, page: RenderedPage): Promise<void> {
+async function write(
+  file: string,
+  page: RenderedPage,
+  pathname?: string,
+): Promise<void> {
   const target = path.join(DIST, file);
   await mkdir(path.dirname(target), { recursive: true });
-  await writeFile(target, toDocument(page));
+  await writeFile(target, toDocument(page, pathname));
 }
 
 const queue = ['/'];
@@ -97,7 +137,7 @@ for (let i = 0; i < queue.length; i++) {
   if (page.html.includes('class="not-found"')) {
     throw new Error(`${pathname} is linked from the site but has no page.`);
   }
-  await write(outputFile(pathname), page);
+  await write(outputFile(pathname), page, pathname);
   console.log(`prerendered ${pathname}`);
 
   for (const [, href] of page.html.matchAll(LINK_PATTERN)) {

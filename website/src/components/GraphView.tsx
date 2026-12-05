@@ -13,17 +13,15 @@ export type GraphLayout = Record<
   readonly [column: number, row: number]
 >;
 
-const NODE_WIDTH = 156;
 /** The smallest scale the graph is drawn at before it scrolls instead. */
 const MIN_SCALE = 0.62;
 const NODE_HEIGHT = 58;
-const COLUMN_STEP = NODE_WIDTH + 64;
 const ROW_STEP = NODE_HEIGHT + 30;
 const PADDING_X = 8;
 // Room above the first row for the badges.
 const PADDING_TOP = 22;
 const PADDING_BOTTOM = 8;
-const VALUE_LIMIT = 17;
+const VALUE_LIMIT = 12;
 
 interface Placed extends GraphNode {
   x: number;
@@ -50,13 +48,26 @@ const STATUS_LABELS: Record<NodeStatus, string> = {
   released: 'released',
 };
 
+/** The short word drawn inside a node, so its state never depends on color. */
+const STATUS_WORDS: Record<NodeStatus, string> = {
+  fresh: 'fresh',
+  dirty: 'dirty',
+  check: 'check',
+  idle: 'idle',
+  released: 'gone',
+};
+
 /** The reactive graph as a picture. Nodes sit where the layout puts them. */
 export function GraphView(props: {
   snapshot: () => GraphSnapshot;
   layout: GraphLayout;
   label: string;
+  /** Narrower nodes, for the landing page. */
+  compact?: boolean;
 }): JSX.Element {
   const marker = createUniqueId();
+  const NODE_WIDTH = props.compact ? 136 : 156;
+  const COLUMN_STEP = NODE_WIDTH + (props.compact ? 40 : 64);
 
   const placed = createMemo(() =>
     props.snapshot().nodes.flatMap((node): Placed[] => {
@@ -118,7 +129,13 @@ export function GraphView(props: {
         viewBox={`0 0 ${size().width} ${size().height}`}
         // Narrow screens scroll the graph sideways rather than shrink its labels
         // past reading.
-        style={{ 'min-width': `${Math.round(size().width * MIN_SCALE)}px` }}
+        style={{
+          'min-width': `${Math.round(size().width * MIN_SCALE)}px`,
+          // A small graph keeps its natural size instead of filling the row.
+          'max-width': props.compact
+            ? `${Math.round(size().width * 1.25)}px`
+            : undefined,
+        }}
         role="img"
         aria-label={props.label}
       >
@@ -189,7 +206,15 @@ export function GraphView(props: {
                   x={node().kind === 'atom' ? 22 : 14}
                   y="44"
                 >
-                  {truncate(node().value) || '—'}
+                  {truncate(node().value) || 'none'}
+                </text>
+                <text
+                  class="graph-node-status"
+                  x={NODE_WIDTH - (node().kind === 'atom' ? 22 : 12)}
+                  y="44"
+                  text-anchor="end"
+                >
+                  {STATUS_WORDS[node().status]}
                 </text>
                 <Show when={node().kind === 'computed'}>
                   <text

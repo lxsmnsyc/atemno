@@ -1,15 +1,16 @@
 ---
 title: React hooks
 description: Hooks for reading atoms and computeds, writing atoms, resetting sources and binding actions, all against the nearest domain.
+type: reference
 ---
 
 ## Reading
 
 | Hook                       | Returns                                          |
 | -------------------------- | ------------------------------------------------ |
-| `useAtomValue(atom)`       | The value of an atom or lazy atom.               |
+| `useAtomValue(source)`     | The value of an atom, lazy atom or proxy atom.   |
 | `useComputedValue(source)` | The value of a computed, proxy atom or resource. |
-| `useAtomState(atom)`       | `[value, setter]`, like `useState`.              |
+| `useAtomState(source)`     | `[value, setter]`, like `useState`.              |
 
 Each rerenders the component when the value changes, including changes made outside React.
 
@@ -74,6 +75,25 @@ React transitions do not help here. The hooks read through `useSyncExternalStore
 
 The atom hooks accept [proxy atoms](./proxy-atoms.md), since a proxy atom is writable. `useAtomState(fahrenheit)` returns the derived value and a setter that writes through the proxy.
 
+## Producers
+
+No hook accepts a [producer](./producers.md) directly. Read it through a computed, which starts the producer while the component is mounted.
+
+```tsx
+const wide = computed<boolean>('wide', $ => $.get(width) > 800);
+
+function Layout() {
+  return useComputedValue(wide) ? <Wide /> : <Narrow />;
+}
+```
+
 ## The domain itself
 
 `useAtemnoDomain()` returns the nearest domain, for anything the hooks do not cover. It throws if there is no `AtemnoDomain` above it.
+
+## Related
+
+- [React](./react.md)
+- [Resources](./resources.md)
+- [Actions](./actions.md)
+- [API reference](./api.md#atemnoreact)

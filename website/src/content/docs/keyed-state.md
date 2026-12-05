@@ -1,6 +1,7 @@
 ---
 title: Keyed state
 description: Factories build one atom or computed per key, with namespaced names, so a list of records gets one source each.
+type: concept
 ---
 
 ## Atom factories
@@ -49,3 +50,9 @@ A domain finds nodes by name. Asking for an evicted key builds a new description
 | `computed` | `computedFactory` | Builds the computation. Required.                |
 | `isEqual`  | both              | Equality for every instance.                     |
 | `limit`    | both              | How many descriptions to cache. Defaults to 100. |
+
+## Related
+
+- [Atoms](./atoms.md)
+- [Computeds](./computeds.md)
+- [Node lifetime](./node-lifetime.md)

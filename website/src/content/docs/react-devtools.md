@@ -1,9 +1,10 @@
 ---
 title: Devtools graph
 description: Set devtools on AtemnoDomain and every live node shows up in React DevTools with its name and value.
+type: guide
 ---
 
-## Turning it on
+## 1. Turn it on
 
 ```tsx
 <AtemnoDomain devtools={import.meta.env.DEV}>
@@ -15,6 +16,8 @@ description: Set devtools on AtemnoDomain and every live node shows up in React 
 
 It is off by default, because it rerenders on every write.
 
+To place the elements yourself, render `<AtemnoGraph />` anywhere under an `AtemnoDomain` instead of setting `devtools`.
+
 ## What it reads
 
 The graph comes from the domain's `onCreate`, `onUpdate` and `onDestroy` hooks. That is why only a domain built by `AtemnoDomain` can show it: a domain's options are fixed when it is constructed.
@@ -25,7 +28,7 @@ The graph comes from the domain's `onCreate`, `onUpdate` and `onDestroy` hooks. 
 - A computed that throws is reported as failed instead of rethrown.
 - A resource waiting on its promise, and a computed waiting on one, is reported as pending, with no value.
 
-## Your own inspector
+## 2. Build your own inspector
 
 `useAtemnoGraph` returns the same snapshot as an array.
 
@@ -47,3 +50,9 @@ function Inspector() {
   );
 }
 ```
+
+## Related
+
+- [React](./react.md)
+- [Domains](./domains.md#options)
+- [API reference](./api.md#atemnoreact)

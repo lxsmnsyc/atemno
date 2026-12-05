@@ -1,13 +1,15 @@
 ---
 title: Computeds
 description: A computed derives a value from other sources. Whatever it reads through the tracker context becomes a dependency.
+type: concept
 ---
 
 ## Creating one
 
 ```ts
-import { computed } from 'atemno';
+import { atom, computed, ReactiveDomain } from 'atemno';
 
+const domain = new ReactiveDomain({});
 const count = atom('count', 1);
 const double = computed<number>('double', $ => $.get(count) * 2);
 
@@ -35,9 +37,9 @@ Writing to `count` marks `double` stale. It does not run it. `double` reruns on 
 | -------------------- | ---------------------------------------------------------------------------- |
 | `$.get(source)`      | Reads a source and records it as a dependency.                               |
 | `$.peek(source)`     | Reads a source without making it a dependency.                               |
-| `$.set(atom, value)` | Writes an atom.                                                              |
-| `$.reset(source)`    | Resets a source.                                                             |
-| `$.onCleanup(fn)`    | Registers work to run before the next run.                                   |
+| `$.set(source, value)` | Writes an atom, lazy atom or proxy atom.                                   |
+| `$.reset(source)`    | Resets a source, as `domain.reset` does.                                     |
+| `$.onCleanup(fn)`    | Registers work to run before the next run, or when the node is released.     |
 | `$.previous`         | The last successful result, as `{ value }`, or `undefined` on the first run. |
 
 ## The previous value
@@ -51,7 +53,7 @@ const total = computed<number>('total', $ => {
 
 ## Cleanups
 
-`$.onCleanup` runs before the computed runs again. Use it to undo whatever the last run set up.
+`$.onCleanup` runs before the computed runs again, and when the domain releases the node. Use it to undo whatever the last run set up.
 
 ```ts
 const interval = atom('interval', 1000);
@@ -80,3 +82,10 @@ domain.reset(now);
 ## Errors
 
 A computed that throws stores the error and rethrows it on every read. See [errors](./errors.md).
+
+## Related
+
+- [Proxy atoms](./proxy-atoms.md)
+- [Dynamic dependencies](./dynamic-dependencies.md)
+- [Propagation](./propagation.md)
+- [TypeScript](./typescript.md)

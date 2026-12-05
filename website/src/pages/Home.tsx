@@ -1,253 +1,285 @@
 import type { JSX } from '@solidjs/web';
-import { For, createSignal } from 'solid-js';
-import { Tab, TabGroup, TabList, TabPanel } from 'terracotta/tabs';
+import { For, Show, onSettled } from 'solid-js';
 import showcase from 'virtual:showcase';
-import {
-  ArrowRightIcon,
-  BoxesIcon,
-  BranchIcon,
-  EyeIcon,
-  GraphIcon,
-  HourglassIcon,
-  PlayIcon,
-  PlugIcon,
-  RecycleIcon,
-  ScissorsIcon,
-} from '../components/Icons';
+import HeroGraph from '../components/HeroGraph';
+import { ArrowRightIcon, ChevronRightIcon } from '../components/Icons';
+import InstallCommand from '../components/InstallCommand';
 import PageMeta from '../components/PageMeta';
 import { graphScenario } from '../components/islands';
-import { scenario as cart } from '../demos/graph/cart';
+import { scenario as lifetime } from '../demos/graph/lifetime';
 import { FIRST_PAGE } from '../lib/docs';
+import { syncPackageManagerButtons } from '../lib/package-manager';
+import { RELEASE } from '../lib/ui';
 
-const Cart = graphScenario(cart);
+const Lifetime = graphScenario(lifetime, { compact: true });
 
-const PACKAGE_MANAGERS = [
-  { id: 'npm', command: 'npm install atemno' },
-  { id: 'pnpm', command: 'pnpm add atemno' },
-  { id: 'yarn', command: 'yarn add atemno' },
-  { id: 'bun', command: 'bun add atemno' },
-];
+interface Row {
+  /** The showcase example that proves the row. */
+  example: string;
+  title: string;
+  lead: string;
+  href: string;
+  link: string;
+}
 
-const FEATURES = [
+const ROWS: Row[] = [
   {
-    icon: BoxesIcon,
-    title: 'Descriptions, not state',
-    body: 'An atom holds nothing. A ReactiveDomain holds the values, so the same atom carries different state in every domain.',
-    href: '/docs/mental-model',
-  },
-  {
-    icon: HourglassIcon,
-    title: 'Lazy by default',
-    body: 'Writing marks what depends on it stale. A computed reruns when something reads it, and not before.',
+    example: 'lazy',
+    title: 'A write runs nothing yet',
+    lead: 'A write marks what depends on it. A computed reruns when something reads it.',
     href: '/docs/propagation',
+    link: 'How propagation works',
   },
   {
-    icon: ScissorsIcon,
-    title: 'Equal values stop early',
-    body: 'A computed that returns an equal result ends the update there. Nothing downstream of it runs.',
+    example: 'cutoff',
+    title: 'Equal results stop early',
+    lead: 'A computed that returns the same value ends the update there. Nothing after it runs.',
     href: '/docs/propagation#equal-results-stop-the-update',
+    link: 'Equal results',
   },
   {
-    icon: BranchIcon,
-    title: 'Dependencies per run',
-    body: 'A computed depends on what it read last time, so a branch it did not take is not a dependency.',
-    href: '/docs/dynamic-dependencies',
-  },
-  {
-    icon: RecycleIcon,
-    title: 'Released when unused',
-    body: 'A node goes away once nothing tracks it, so keyed state does not pile up behind you.',
-    href: '/docs/node-lifetime',
-  },
-  {
-    icon: PlugIcon,
-    title: 'Framework agnostic',
-    body: 'The core has no framework in it. React ships as a binding, and anything else is one subscription.',
-    href: '/docs/other-frameworks',
+    example: 'domains',
+    title: 'Each domain owns its state',
+    lead: 'An atom describes a value. A domain holds it, so tests and server renders start clean.',
+    href: '/docs/domains',
+    link: 'Domains',
   },
 ];
 
-function InstallCommand(): JSX.Element {
-  const [copied, setCopied] = createSignal<string>();
+const QUESTIONS = [
+  {
+    question: 'What is the license?',
+    answer: 'MIT.',
+  },
+  {
+    question: 'Does it have dependencies?',
+    answer: 'No. The package lists none.',
+  },
+  {
+    question: 'Does it need React?',
+    answer:
+      'No. The core has no framework in it. The atemno/react binding needs React 18 or newer, which is an optional peer dependency.',
+  },
+  {
+    question: 'Does it have types?',
+    answer: 'Yes. It is written in TypeScript and ships its declarations.',
+  },
+  {
+    question: 'Is it stable?',
+    answer: `It is at ${RELEASE}, before 1.0, so the API can still change. Pin the version you use.`,
+  },
+];
 
-  function copy(id: string, command: string): void {
-    void navigator.clipboard.writeText(command).then(() => {
-      setCopied(id);
-      setTimeout(() => {
-        setCopied(undefined);
-      }, 1500);
-    });
-  }
+const COMPARISON = [
+  {
+    row: 'Where state lives',
+    atemno: 'A ReactiveDomain you create',
+    jotai: 'A default store, Provider optional',
+    recoil: 'A RecoilRoot, required',
+  },
+  {
+    row: 'Atom identity',
+    atemno: 'A string name you choose',
+    jotai: 'The atom object',
+    recoil: 'A string key, unique across the app',
+  },
+  {
+    row: 'State lifetime',
+    atemno: 'Released once nothing tracks it',
+    jotai: 'As long as the store',
+    recoil: 'As long as the root',
+  },
+  {
+    row: 'Maturity',
+    atemno: 'Before 1.0, the API can change',
+    jotai: 'Stable, widely used',
+    recoil: 'No longer under active development',
+  },
+];
 
+function SectionHead(props: {
+  id: string;
+  title: string;
+  lead?: string;
+}): JSX.Element {
   return (
-    <TabGroup<string> class="install" horizontal={true} defaultValue="npm">
-      <TabList class="install-tabs" aria-label="Package manager">
-        <For each={PACKAGE_MANAGERS}>
-          {manager => (
-            <Tab class="install-tab" value={manager.id}>
-              {manager.id}
-            </Tab>
-          )}
-        </For>
-      </TabList>
-      <For each={PACKAGE_MANAGERS}>
-        {manager => (
-          <TabPanel class="install-panel" value={manager.id}>
-            <code>
-              <span class="prompt">$</span> {manager.command}
-            </code>
-            <button
-              type="button"
-              class="copy-button"
-              onClick={() => {
-                copy(manager.id, manager.command);
-              }}
-            >
-              {copied() === manager.id ? 'Copied' : 'Copy'}
-            </button>
-          </TabPanel>
-        )}
-      </For>
-    </TabGroup>
+    <header class="section-head">
+      <h2 class="row-title" id={props.id}>
+        {props.title}
+      </h2>
+      <Show when={props.lead}>
+        <p class="row-lead">{props.lead}</p>
+      </Show>
+    </header>
   );
 }
 
-function Showcase(): JSX.Element {
+function Example(props: { id: string }): JSX.Element {
+  const example = showcase.find(item => item.id === props.id);
   return (
-    <TabGroup<string>
-      class="showcase"
-      horizontal={true}
-      defaultValue={showcase[0].id}
-    >
-      <TabList class="showcase-tabs" aria-label="Example">
-        <For each={showcase}>
-          {example => (
-            <Tab class="showcase-tab" value={example.id}>
-              {example.label}
-            </Tab>
-          )}
-        </For>
-      </TabList>
-      <For each={showcase}>
-        {example => (
-          <TabPanel class="showcase-panel" value={example.id}>
-            <p class="showcase-description">{example.description}</p>
-            <div class="showcase-grid">
-              <div innerHTML={example.input} />
-              <div class="showcase-output" innerHTML={example.output} />
-            </div>
-          </TabPanel>
-        )}
-      </For>
-    </TabGroup>
+    <Show when={example}>
+      {item => (
+        <div class="example" data-single={item().output ? undefined : ''}>
+          <div innerHTML={item().input} />
+          <Show when={item().output}>
+            <div class="example-output" innerHTML={item().output} />
+          </Show>
+        </div>
+      )}
+    </Show>
   );
 }
 
 export default function Home(): JSX.Element {
+  // The install pickers match the stored package manager.
+  onSettled(() => {
+    syncPackageManagerButtons();
+  });
+
   return (
     <div class="home">
       <PageMeta description="Fine-grained reactive state with lazy computeds. Atoms describe values, a ReactiveDomain holds them, and only what something reads ever reruns." />
 
-      <section class="hero">
-        <div class="hero-glow" aria-hidden="true" />
-        <p class="hero-badge">
-          A framework agnostic core, with <strong>React</strong> bindings
-        </p>
-        <h1 class="hero-title">
-          State that recomputes{' '}
-          <span class="gradient-text">only what you read.</span>
-        </h1>
-        <p class="hero-lead">
-          Atoms and computeds describe values. A domain stores them and records
-          what each computed reads. A write only marks what depends on it, and a
-          computed reruns when something reads it.
-        </p>
-        <div class="hero-actions">
-          <a class="button button-primary" href={FIRST_PAGE.href}>
-            Get started <ArrowRightIcon />
+      <section class="tile hero" data-tone="ink" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 class="hero-title" id="hero-title">
+            State that reruns only what you <em>read</em>
+          </h1>
+          <p class="hero-tagline">
+            Atoms and computeds describe state, and a domain holds it. A write
+            marks dependents stale, and a computed reruns only when something
+            reads it.
+          </p>
+          <div class="hero-actions">
+            <a class="button" data-variant="primary" href={FIRST_PAGE.href}>
+              Get started <ArrowRightIcon class="icon-arrow" />
+            </a>
+            <a class="button" data-variant="quiet" href="/explorer">
+              Open the explorer
+            </a>
+          </div>
+          <InstallCommand />
+        </div>
+        <HeroGraph />
+      </section>
+
+      <For each={ROWS}>
+        {row => (
+          <section aria-labelledby={`row-${row.example}`}>
+            <SectionHead
+              id={`row-${row.example}`}
+              title={row.title}
+              lead={row.lead}
+            />
+            <div class="tile">
+              <Example id={row.example} />
+              <a class="row-link" href={row.href}>
+                {row.link} <ChevronRightIcon />
+              </a>
+            </div>
+          </section>
+        )}
+      </For>
+
+      <section aria-labelledby="row-lifetime">
+        <SectionHead
+          id="row-lifetime"
+          title="Unused state lets go"
+          lead="A node is released once nothing tracks it, so keyed state does not pile up."
+        />
+        <div class="tile">
+          <Lifetime />
+          <a class="row-link" href="/docs/node-lifetime">
+            Node lifetime <ChevronRightIcon />
           </a>
-          <a class="button button-secondary" href="/explorer">
-            <PlayIcon /> Open the explorer
+        </div>
+      </section>
+
+      <section aria-labelledby="row-react">
+        <SectionHead
+          id="row-react"
+          title="React hooks and DevTools"
+          lead="Hooks read through the nearest domain. Set devtools to list every live node in React DevTools."
+        />
+        <div class="tile">
+          <Example id="react" />
+          <a class="row-link" href="/docs/react">
+            React binding <ChevronRightIcon />
           </a>
+        </div>
+      </section>
+
+      <section aria-labelledby="row-compare">
+        <SectionHead id="row-compare" title="Next to Jotai and Recoil" />
+        <div class="tile">
+          <div
+            class="cmp"
+            role="table"
+            aria-label="atemno compared with Jotai and Recoil"
+          >
+            <div class="cmp-row cmp-head" role="row">
+              <span role="columnheader" />
+              <span role="columnheader">atemno</span>
+              <span role="columnheader">Jotai</span>
+              <span role="columnheader">Recoil</span>
+            </div>
+            <For each={COMPARISON}>
+              {item => (
+                <div class="cmp-row" role="row">
+                  <span class="cmp-name" role="rowheader">
+                    {item.row}
+                  </span>
+                  <span role="cell" data-label="atemno">
+                    {item.atemno}
+                  </span>
+                  <span role="cell" data-label="Jotai">
+                    {item.jotai}
+                  </span>
+                  <span role="cell" data-label="Recoil">
+                    {item.recoil}
+                  </span>
+                </div>
+              )}
+            </For>
+          </div>
+          <a class="row-link" href="/docs/comparison">
+            Read the comparison <ChevronRightIcon />
+          </a>
+        </div>
+      </section>
+
+      <section aria-labelledby="questions">
+        <SectionHead id="questions" title="Questions" />
+        <div class="tile" id="faq">
+          <div class="faq">
+            <For each={QUESTIONS}>
+              {item => (
+                <details class="faq-item">
+                  <summary>
+                    <ChevronRightIcon />
+                    {item.question}
+                  </summary>
+                  <p>{item.answer}</p>
+                </details>
+              )}
+            </For>
+          </div>
+        </div>
+      </section>
+
+      <section class="tile cta" data-tone="ink">
+        <div class="cta-copy">
+          <h2 class="cta-title">Install it. Read your first computed.</h2>
+          <div class="hero-actions">
+            <a class="button" data-variant="primary" href={FIRST_PAGE.href}>
+              Get started <ArrowRightIcon class="icon-arrow" />
+            </a>
+            <a class="button" data-variant="quiet" href="/explorer">
+              Open the explorer
+            </a>
+          </div>
         </div>
         <InstallCommand />
-      </section>
-
-      <section class="section live">
-        <div class="section-heading">
-          <p class="section-kicker">
-            <GraphIcon /> Live, not a diagram
-          </p>
-          <h2>Write an atom. Watch what reruns.</h2>
-          <p>
-            This is a real domain. Change the price and everything{' '}
-            <code>label</code> depends on runs at once, because it is observed.
-            Switch that off, read <code>label</code> once, and change the price
-            again: now nodes go stale and wait for someone to ask.
-          </p>
-        </div>
-        <Cart />
-      </section>
-
-      <section class="section">
-        <div class="section-heading">
-          <h2>Examples and their output</h2>
-          <p>
-            Each tab shows a short program and what it printed when run with
-            atemno.
-          </p>
-        </div>
-        <Showcase />
-      </section>
-
-      <section class="section">
-        <div class="feature-grid">
-          <For each={FEATURES}>
-            {feature => (
-              <a class="feature-card" href={feature.href}>
-                <span class="feature-icon">
-                  <feature.icon />
-                </span>
-                <h3>{feature.title}</h3>
-                <p>{feature.body}</p>
-              </a>
-            )}
-          </For>
-        </div>
-      </section>
-
-      <section class="section compare-teaser">
-        <div class="compare-teaser-body">
-          <span class="feature-icon">
-            <EyeIcon />
-          </span>
-          <div>
-            <h2>Coming from Jotai or Recoil?</h2>
-            <p>
-              The atoms will look familiar. Where the state lives, how atoms are
-              named, and when it is let go will not. Here is what changes, and
-              when the others are the better pick.
-            </p>
-          </div>
-          <a class="button button-secondary" href="/docs/comparison">
-            Read the comparison <ArrowRightIcon />
-          </a>
-        </div>
-      </section>
-
-      <section class="section cta">
-        <h2>Describe your state. Let a domain hold it.</h2>
-        <p>
-          Start with the quick start, or poke at the graphs in the explorer.
-        </p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="/docs/quick-start">
-            Quick start <ArrowRightIcon />
-          </a>
-          <a class="button button-secondary" href="/explorer">
-            Explorer
-          </a>
-        </div>
       </section>
     </div>
   );

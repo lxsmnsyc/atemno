@@ -1,6 +1,7 @@
 ---
 title: Atoms
 description: An atom is the smallest unit of state. It holds one value, can be written to, and can be observed.
+type: concept
 ---
 
 ## Creating one
@@ -55,3 +56,10 @@ The name is how a domain recognises the atom. Two atoms with the same name share
 ## Initial values that cannot wait
 
 `atom` evaluates its initial value when you create the description. If that is not safe or not cheap, use a [lazy atom](./lazy-atoms.md).
+
+## Related
+
+- [Lazy atoms](./lazy-atoms.md)
+- [Keyed state](./keyed-state.md)
+- [Domains](./domains.md)
+- [API reference](./api.md)

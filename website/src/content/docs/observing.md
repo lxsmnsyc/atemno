@@ -1,6 +1,7 @@
 ---
 title: Observing
 description: observe subscribes to a source and calls back on every change after it. Observing also keeps a source up to date as it changes.
+type: concept
 ---
 
 ## Subscribing
@@ -27,6 +28,10 @@ const stop = domain.observe(message, onChange);
 ```
 
 This is deliberate. It is the same split as `getSnapshot` and `subscribe` in React's `useSyncExternalStore`, and the [React binding](./react.md) relies on it.
+
+## Equal values are skipped
+
+An observer is not called with a value equal to the last one it saw. A [batch](./propagation.md#batching-writes) that changes a value and changes it back calls nobody.
 
 ## Observing makes a computed eager
 
@@ -71,3 +76,10 @@ An observer of a [resource](./resources.md), or of a computed reading one, is no
 ## Unsubscribing can release nodes
 
 When the last subscription to a source ends and nothing else tracks it, the domain releases the node, and anything only it was reading. See [node lifetime](./node-lifetime.md).
+
+## Related
+
+- [Domains](./domains.md)
+- [Propagation](./propagation.md)
+- [Producers](./producers.md)
+- [Errors](./errors.md)

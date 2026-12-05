@@ -1,6 +1,7 @@
 ---
 title: Node lifetime
 description: A domain releases a node once nothing tracks it, and its state goes with it. Nodes that nothing ever tracked are kept.
+type: concept
 ---
 
 ## Created on first use
@@ -42,4 +43,11 @@ const keep = domain.observe(count, () => {});
 
 ## Releasing by hand
 
-`domain.destroyAtom`, `domain.destroyLazyAtom` and `domain.destroyComputed` release one node. `domain.destroy` releases all of them and retires the domain.
+`domain.destroyAtom`, `domain.destroyLazyAtom`, `domain.destroyComputed` and `domain.destroyProducer` release one node. `domain.destroy` releases all of them and retires the domain.
+
+## Related
+
+- [Observing](./observing.md)
+- [Dynamic dependencies](./dynamic-dependencies.md)
+- [React](./react.md)
+- [Troubleshooting](./troubleshooting.md)

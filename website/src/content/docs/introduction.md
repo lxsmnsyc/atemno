@@ -1,6 +1,7 @@
 ---
 title: Introduction
 description: atemno is a fine-grained reactive state library. Atoms and computeds describe values, a domain holds them, and only what something reads ever reruns.
+type: concept
 ---
 
 ## What it is
@@ -42,6 +43,6 @@ Because a description is cheap and state is not. The same atom holds a different
 > [!TIP]
 > The [explorer](/explorer) draws a live domain as it runs. It is the quickest way to see what "lazy" means here.
 
-## Where to go next
+## Next steps
 
 Start with the [quick start](./quick-start.md), then read the [mental model](./mental-model.md). If you know Jotai or Recoil, the [comparison](./comparison.md) covers what is different.

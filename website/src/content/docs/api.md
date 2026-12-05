@@ -1,58 +1,137 @@
 ---
 title: API
-description: Every export of atemno and atemno/react.
+description: Every export of atemno and atemno/react, with signatures. Sorted in the order of the entry files.
+type: reference
 ---
 
 ## atemno
 
-| Export                                      | Description                                     |
-| ------------------------------------------- | ----------------------------------------------- |
-| `atom(name, initialValue, isEqual?)`        | Describes a writable value.                     |
-| `lazyAtom(name, getInitialValue, isEqual?)` | Describes a writable value built on first use.  |
-| `computed(name, compute, isEqual?)`         | Describes a value derived from other sources.   |
-| `proxy(name, { get, set, isEqual? })`       | Describes a derived value that can be written.  |
-| `resource(name, compute, options?)`         | Describes a derived value that can be async.    |
-| `producer(name, initialValue, setup)`       | Describes a value fed from outside the domain.  |
-| `ResourceNotReadyError`                     | Thrown when reading a pending resource.         |
-| `toResult(source)`                          | A computed describing a read, never throwing.   |
-| `isPending(source)`                         | A computed telling whether it is pending.       |
-| `isRefreshing(source)`                      | A computed telling whether it is rerunning.     |
-| `waitForNone(sources)`                      | A computed with one result per source.          |
-| `waitForAll(sources)`                       | A computed with every value, once all resolved. |
-| `waitForAny(sources)`                       | A computed with the first value that resolved.  |
-| `waitForRace(sources)`                      | A computed with the first outcome to settle.    |
-| `action(callback)`                          | Describes a set of reads and writes.            |
-| `atomFactory(name, options)`                | Builds a cached atom per key.                   |
-| `computedFactory(name, options)`            | Builds a cached computed per key.               |
-| `new ReactiveDomain(options)`               | Holds the state for a set of sources.           |
+### Describing state
 
-## ReactiveDomain
+```ts
+function atom<T>(name: string, initialValue: T, isEqual?: IsEqual<T>): Atom<T>;
+function lazyAtom<T>(
+  name: string,
+  initialValue: () => T,
+  isEqual?: IsEqual<T>,
+): LazyAtom<T>;
+function computed<T>(
+  name: string,
+  compute: Computation<T>,
+  isEqual?: IsEqual<T>,
+): Computed<T>;
+function proxy<T>(name: string, options: ProxyAtomOptions<T>): ProxyAtom<T>;
+function resource<T>(
+  name: string,
+  compute: ResourceComputation<T>,
+  options?: IsEqual<T> | ResourceOptions<T>,
+): Resource<T>;
+function producer<T>(
+  name: string,
+  initialValue: T,
+  setup: ProducerSetup<T>,
+  isEqual?: IsEqual<T>,
+): Producer<T>;
+function action<T, R>(callback: Action<T, R>): Action<T, R>;
+```
 
-| Method                      | Description                                               |
-| --------------------------- | --------------------------------------------------------- |
-| `get(source)`               | Reads any source, creating its node if needed.            |
-| `set(source, value)`        | Writes an atom, or passes a value to a proxy.             |
-| `reset(source)`             | Restores an initial value, or makes a computed run again. |
-| `observe(source, callback)` | Subscribes. Returns a function that unsubscribes.         |
-| `observeWeak(source, cb)`   | Subscribes without keeping the source alive.              |
-| `batch(callback)`           | Holds observers back until the callback returns.          |
-| `getAction(action)`         | Binds an action to this domain.                           |
-| `destroyAtom(source)`       | Releases one atom's node.                                 |
-| `destroyLazyAtom(source)`   | Releases one lazy atom's node.                            |
-| `destroyComputed(source)`   | Releases a computed's, proxy's or resource's node.        |
-| `destroy()`                 | Tears down the domain.                                    |
+| Export       | Description                                                       | Page                         |
+| ------------ | ----------------------------------------------------------------- | ---------------------------- |
+| `atom`       | A writable value. `isEqual` defaults to strict equality, with `NaN` equal to `NaN`. | [Atoms](./atoms.md)          |
+| `lazyAtom`   | A writable value whose initial value is built on first use, once per domain. | [Lazy atoms](./lazy-atoms.md) |
+| `computed`   | A value derived from other sources. Lazy and cached.              | [Computeds](./computeds.md)  |
+| `proxy`      | A derived value that can be written. `options` is `{ get, set, isEqual? }`. | [Proxy atoms](./proxy-atoms.md) |
+| `resource`   | A derived value whose computation may return a promise. `options` is an equality check or `{ isEqual?, keepPrevious? }`. | [Resources](./resources.md) |
+| `producer`   | A read-only value fed from outside the domain. `setup(set, get)` returns a function that stops the feed. | [Producers](./producers.md) |
+| `action`     | Returns its argument, typed. A domain binds it with `getAction`.  | [Actions](./actions.md)      |
+
+### Errors
+
+| Export                  | Description                                                                                          |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| `ResourceNotReadyError` | Thrown when reading a pending resource. Its `request` property is the promise. Extends `Error`.      |
+
+### Async helpers
+
+```ts
+function toResult<T>(source: ReadableSource<T>): Computed<Result<T>>;
+function isPending(source: ReadableSource<any>): Computed<boolean>;
+function isRefreshing(source: ReadableSource<any>): Computed<boolean>;
+function waitForNone<S extends readonly ReadableSource<any>[]>(
+  sources: S,
+): Computed<Results<S>>;
+function waitForAll<S extends readonly ReadableSource<any>[]>(
+  sources: S,
+): Computed<Values<S>>;
+function waitForAny<T>(sources: readonly ReadableSource<T>[]): Computed<T>;
+function waitForRace<T>(sources: readonly ReadableSource<T>[]): Computed<T>;
+```
+
+[Async helpers](./async-helpers.md) says what each one holds and when it is pending.
+
+### Factories
+
+```ts
+function atomFactory<Key, T>(
+  name: string,
+  options: AtomFactoryOptions<Key, T>,
+): (key: Key) => Atom<T>;
+function computedFactory<Key, T>(
+  name: string,
+  options: ComputedFactoryOptions<Key, T>,
+): (key: Key) => Computed<T>;
+```
+
+`options` takes `key`, `value` (or `computed`), `isEqual` and `limit`. See [keyed state](./keyed-state.md).
+
+### ReactiveDomain
+
+```ts
+class ReactiveDomain {
+  constructor(options: ReactiveDomainOptions);
+}
+```
+
+`ReactiveDomainOptions` has `onError`, `onCreate`, `onUpdate` and `onDestroy`. See [domains](./domains.md#options).
+
+| Method                                    | Description                                                            |
+| ----------------------------------------- | ---------------------------------------------------------------------- |
+| `get(source)`                             | Reads any source, creating its node if needed.                         |
+| `set(source, value)`                      | Writes an atom, lazy atom or proxy atom.                               |
+| `reset(source)`                           | Restores an initial value, or makes a derived source run again.        |
+| `observe(source, callback, options?)`     | Subscribes. Returns a function that unsubscribes. `options` is `{ onError? }`. |
+| `observeWeak(source, callback, options?)` | Subscribes without keeping the source alive.                           |
+| `batch(callback)`                         | Holds observers back until the callback returns. Returns its result.   |
+| `getAction(action)`                       | Binds an action to this domain.                                        |
+| `destroyAtom(source)`                     | Releases one atom's node.                                              |
+| `destroyLazyAtom(source)`                 | Releases one lazy atom's node.                                         |
+| `destroyComputed(source)`                 | Releases a computed's, proxy atom's or resource's node.                |
+| `destroyProducer(source)`                 | Stops a producer and releases its node.                                |
+| `destroy()`                               | Tears down the domain. Later reads throw, and writes are ignored.      |
+
+### Types
+
+The entry point exports the types listed in [TypeScript](./typescript.md#types).
 
 ## atemno/react
 
-| Export                     | Description                                         |
-| -------------------------- | --------------------------------------------------- |
-| `AtemnoDomain`             | Builds a domain, supplies it, and tracks its graph. |
-| `AtemnoGraph`              | Renders the graph as elements for React DevTools.   |
-| `useAtemnoDomain()`        | Returns the nearest domain.                         |
-| `useAtomValue(source)`     | Reads an atom, lazy atom or proxy atom.             |
-| `useComputedValue(source)` | Reads a computed, proxy or resource. Suspends.      |
-| `useSetAtom(source)`       | Returns a setter, without subscribing.              |
-| `useAtomState(source)`     | Returns a value and a setter.                       |
-| `useResetSource(source)`   | Returns a callback that resets the source.          |
-| `useAction(action)`        | Binds an action to the nearest domain.              |
-| `useAtemnoGraph()`         | Returns every live node with its state.             |
+| Export                     | Description                                                                              |
+| -------------------------- | ---------------------------------------------------------------------------------------- |
+| `AtemnoDomain`             | Builds a domain, supplies it, and tracks its graph. Props: the domain options, `devtools`, `initialize` and `children`. |
+| `AtemnoGraph`              | Renders the graph as elements for React DevTools.                                        |
+| `useAtemnoDomain()`        | Returns the nearest domain. Throws without an `AtemnoDomain` above it.                   |
+| `useAtomValue(source)`     | Reads an atom, lazy atom or proxy atom.                                                  |
+| `useComputedValue(source)` | Reads a computed, proxy atom or resource. Suspends while a resource is pending.          |
+| `useSetAtom(source)`       | Returns a setter, without subscribing. The setter takes a value or an updater function.  |
+| `useAtomState(source)`     | Returns `[value, setter]`.                                                               |
+| `useResetSource(source)`   | Returns a callback that resets the source.                                               |
+| `useAction(action)`        | Binds an action to the nearest domain.                                                   |
+| `useAtemnoGraph()`         | Returns every live node with its state, as `AtemnoNodeSnapshot[]`.                       |
+
+See [React hooks](./react-hooks.md) and [devtools graph](./react-devtools.md).
+
+## Related
+
+- [Mental model](./mental-model.md)
+- [TypeScript](./typescript.md)
+- [Compared with Jotai and Recoil](./comparison.md)

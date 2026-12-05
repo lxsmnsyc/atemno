@@ -1,6 +1,7 @@
 ---
 title: Lazy atoms
 description: A lazy atom computes its initial value the first time a domain needs it, once per domain.
+type: concept
 ---
 
 ## When to use one
@@ -28,3 +29,9 @@ The function runs on the first read, and again on every `reset`.
 ## Releasing
 
 A released lazy atom runs its function again when something brings it back, the same way a released atom starts over from its initial value. See [node lifetime](./node-lifetime.md). To release one yourself, call `domain.destroyLazyAtom(theme)`.
+
+## Related
+
+- [Atoms](./atoms.md)
+- [Server rendering](./server-rendering.md)
+- [Node lifetime](./node-lifetime.md)

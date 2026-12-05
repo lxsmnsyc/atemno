@@ -1,6 +1,7 @@
 ---
 title: Mental model
 description: Descriptions say what state is. Domains hold it. Reads build the graph, writes mark it, and reads again settle it.
+type: concept
 ---
 
 ## Descriptions and domains
@@ -45,3 +46,11 @@ A node lives as long as something tracks it. When the last computed or observer 
 ## Names are identity
 
 A domain finds a node by its source's name, not by the object. Two descriptions with the same name are the same state as far as a domain is concerned. That is what lets [factories](./keyed-state.md) hand out fresh description objects for a key without losing anything, and it is why names must be unique.
+
+## Related
+
+- [Atoms](./atoms.md)
+- [Propagation](./propagation.md)
+- [Node lifetime](./node-lifetime.md)
+- [Glossary](./glossary.md)
+- [Introduction](./introduction.md)

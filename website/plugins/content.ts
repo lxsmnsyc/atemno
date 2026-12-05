@@ -4,6 +4,8 @@ import { Marked, type Tokens } from 'marked';
 import markedFootnote from 'marked-footnote';
 import type { Plugin, ViteDevServer } from 'vite';
 import { parse as parseYAML } from 'yaml';
+import { SIDEBAR } from '../src/content/sidebar.ts';
+import { COPY_BUTTON } from './copy-button.ts';
 import { codeFrame, escapeHTML, highlight } from './highlight.ts';
 import { renderShowcase } from './showcase.ts';
 
@@ -85,6 +87,23 @@ const ALERT_ICONS: Record<string, string> = {
     '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 8v5M12 16h.01"/>',
 };
 
+const SITE_URL = 'https://atemno.pages.dev';
+const SITE_SUMMARY =
+  'atemno is a fine-grained reactive state library. Atoms and computeds describe values, a domain holds them, and only what something reads ever reruns.';
+const PAGE_TYPES = new Set([
+  'tutorial',
+  'guide',
+  'concept',
+  'reference',
+  'troubleshooting',
+  'migration',
+  'example',
+  'glossary',
+  'internals',
+  'index',
+]);
+const CODE_GROUP_MARKDOWN = /^:::code-group[ \t]*\n([\s\S]*?)^:::[ \t]*$/gm;
+const SITE_LINK = /\]\(\/(?!\/)/g;
 const REPOSITORY = 'https://github.com/lxsmnsyc/atemno/blob/main/';
 const DOCS_DIR = 'website/src/content/docs/';
 const DEMOS_DIR = path.join(import.meta.dirname, '../src/demos');
@@ -136,6 +155,7 @@ function rewriteLink(href: string, file: string): string {
 interface Frontmatter {
   title: string;
   description: string;
+  type: string;
 }
 
 function isFrontmatter(value: unknown): value is Frontmatter {
@@ -146,6 +166,8 @@ function isFrontmatter(value: unknown): value is Frontmatter {
   return (
     typeof meta.title === 'string' &&
     typeof meta.description === 'string' &&
+    typeof meta.type === 'string' &&
+    PAGE_TYPES.has(meta.type) &&
     meta.title !== '' &&
     meta.description !== ''
   );
@@ -204,7 +226,7 @@ function createRenderer(file: string, headings: Heading[]): Marked {
             '<div class="code-block code-group">',
             '<div class="code-header">',
             `<div class="code-tabs">${tabs.join('')}</div>`,
-            '<button type="button" class="copy-button" data-copy aria-label="Copy code">Copy</button>',
+            COPY_BUTTON,
             '</div>',
             ...panels,
             '</div>',
@@ -279,7 +301,9 @@ async function renderDoc(source: string, file: string): Promise<RenderedDoc> {
   }
   const meta: unknown = parseYAML(match[1]);
   if (!isFrontmatter(meta)) {
-    throw new Error(`${file} needs a title and a description`);
+    throw new Error(
+      `${file} needs a title, a description and a type (${[...PAGE_TYPES].join(', ')})`,
+    );
   }
   const body = source.slice(match[0].length);
 
@@ -291,7 +315,8 @@ async function renderDoc(source: string, file: string): Promise<RenderedDoc> {
   // The matches are collected before the first await. Docs render
   // concurrently, and stepping the shared regex with `exec` across awaits
   // lets another doc reset its `lastIndex` midway, repeating sections.
-  for (const found of [...body.matchAll(DEMO_BLOCK)]) {
+  // `matchAll` steps its own copy of the regex.
+  for (const found of body.matchAll(DEMO_BLOCK)) {
     const prose = body.slice(cursor, found.index);
     if (prose.trim()) {
       blocks.push({ type: 'html', html: await marked.parse(prose) });
@@ -341,6 +366,34 @@ function demoFiles(doc: RenderedDoc): string[] {
   );
 }
 
+/**
+ * A doc as plain Markdown, for readers that are not browsers. A demo becomes
+ * its caption and source, a code group becomes its fences, and links to site
+ * pages become absolute. Links between docs stay relative, and still resolve
+ * because every doc sits in `docs/`.
+ */
+async function toMarkdown(source: string, file: string): Promise<string> {
+  const match = FRONTMATTER.exec(source);
+  const meta: unknown = match ? parseYAML(match[1]) : undefined;
+  if (!match || !isFrontmatter(meta)) {
+    throw new Error(`${file} needs a title, a description and a type`);
+  }
+  const body = source.slice(match[0].length);
+  let markdown = '';
+  let cursor = 0;
+  for (const found of body.matchAll(DEMO_BLOCK)) {
+    markdown += body.slice(cursor, found.index);
+    const demoSource = await readFile(demoPath(found[1]), 'utf8');
+    markdown += `${found[2].trim()}\n\n\`\`\`ts title="${found[1]}.ts"\n${demoSource.trimEnd()}\n\`\`\`\n`;
+    cursor = found.index + found[0].length;
+  }
+  markdown += body.slice(cursor);
+  markdown = markdown
+    .replace(CODE_GROUP_MARKDOWN, (_, fences: string) => fences)
+    .replace(SITE_LINK, `](${SITE_URL}/`);
+  return `# ${meta.title}\n\n${meta.description}\n${markdown}`;
+}
+
 // Splits a page into one search entry per section.
 function createSearchEntries(doc: RenderedDoc): SearchEntry[] {
   const html = doc.blocks
@@ -386,6 +439,8 @@ const DEMO_SOURCE_PREFIX = 'virtual:demo-source/';
  * - `virtual:showcase` holds the home page examples, run at build time.
  * - `virtual:demo-source/<id>` is a demo's highlighted source, for pages that
  *   show a demo outside the docs.
+ * - The client build emits each doc as Markdown at `docs/<slug>.md`, and
+ *   `llms.txt`, which links them in sidebar order.
  */
 export default function content(root: string): Plugin {
   const docsDir = path.join(import.meta.dirname, '../src/content/docs');
@@ -432,6 +487,40 @@ export default function content(root: string): Plugin {
         return `\0${id}`;
       }
       return null;
+    },
+    async generateBundle() {
+      if (this.environment.name !== 'client') {
+        return;
+      }
+      const files = (await readdir(docsDir)).filter(name =>
+        name.endsWith('.md'),
+      );
+      const docs = new Map<string, { title: string; description: string }>();
+      for (const name of files) {
+        const source = await readFile(path.join(docsDir, name), 'utf8');
+        const slug = name.slice(0, -'.md'.length);
+        const markdown = await toMarkdown(source, `${DOCS_DIR}${name}`);
+        const meta = parseYAML(FRONTMATTER.exec(source)![1]) as Frontmatter;
+        docs.set(slug, { title: meta.title, description: meta.description });
+        this.emitFile({
+          type: 'asset',
+          fileName: `docs/${slug}.md`,
+          source: markdown,
+        });
+      }
+      // `llms.txt` lists the docs by sidebar section.
+      let index = `# atemno\n\n> ${SITE_SUMMARY}\n`;
+      for (const section of SIDEBAR) {
+        index += `\n## ${section.title}\n\n`;
+        for (const slug of section.pages) {
+          const doc = docs.get(slug);
+          if (!doc) {
+            throw new Error(`The sidebar lists "${slug}", which is not a doc.`);
+          }
+          index += `- [${doc.title}](${SITE_URL}/docs/${slug}.md): ${doc.description}\n`;
+        }
+      }
+      this.emitFile({ type: 'asset', fileName: 'llms.txt', source: index });
     },
     async load(id) {
       if (id === `\0${MANIFEST_ID}`) {

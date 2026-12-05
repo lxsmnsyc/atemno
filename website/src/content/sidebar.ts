@@ -11,23 +11,24 @@ export const SIDEBAR: SidebarSection[] = [
     pages: ['introduction', 'quick-start', 'mental-model'],
   },
   {
-    title: 'Core',
+    title: 'Sources',
     pages: [
       'atoms',
       'lazy-atoms',
-      'domains',
-      'observing',
       'computeds',
       'proxy-atoms',
       'resources',
+      'async-helpers',
       'producers',
-      'propagation',
-      'dynamic-dependencies',
-      'errors',
-      'actions',
-      'keyed-state',
-      'node-lifetime',
     ],
+  },
+  {
+    title: 'Domains',
+    pages: ['domains', 'observing', 'actions', 'keyed-state', 'node-lifetime'],
+  },
+  {
+    title: 'Reactivity',
+    pages: ['propagation', 'dynamic-dependencies', 'errors'],
   },
   {
     title: 'React',
@@ -35,10 +36,14 @@ export const SIDEBAR: SidebarSection[] = [
   },
   {
     title: 'Guides',
-    pages: ['server-rendering', 'testing', 'other-frameworks', 'typescript'],
+    pages: ['server-rendering', 'testing', 'other-frameworks'],
   },
   {
     title: 'Reference',
-    pages: ['api', 'comparison'],
+    pages: ['api', 'typescript', 'glossary'],
+  },
+  {
+    title: 'Help',
+    pages: ['troubleshooting', 'upgrade-0-2', 'comparison'],
   },
 ];

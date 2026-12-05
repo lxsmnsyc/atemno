@@ -1,6 +1,7 @@
 ---
 title: Proxy atoms
 description: A proxy atom reads like a computed and writes like an atom. A write runs your own function, which passes the value on to the sources it is derived from.
+type: concept
 ---
 
 ## Creating one
@@ -60,3 +61,9 @@ domain.set(fullName, 'Grace Hopper');
 ## Names and lifetime
 
 Proxy atoms have their own namespace in a domain, so a proxy and a computed with the same name do not share a node. Like a computed, a proxy is released once nothing tracks it, and the atoms it read are released with it if nothing else holds them.
+
+## Related
+
+- [Computeds](./computeds.md)
+- [Actions](./actions.md)
+- [API reference](./api.md)

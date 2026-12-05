@@ -1,4 +1,5 @@
 import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 import { type Graph, type GraphOptions, createGraph } from '../lib/graph';
 import {
   GraphLegend,
@@ -18,21 +19,28 @@ export default function GraphDemo(props: {
   layout: GraphLayout;
   label: string;
   controls: (graph: Graph) => JSX.Element;
+  /** Narrower nodes with no legend or log, for the landing page. */
+  compact?: boolean;
 }): JSX.Element {
   const graph = createGraph(props.setup());
 
   return (
-    <div class="graph-demo">
+    <div class="graph-demo" data-compact={props.compact ? '' : undefined}>
       <div class="graph-stage">
         <GraphView
           snapshot={graph.snapshot}
           layout={props.layout}
           label={props.label}
+          compact={props.compact}
         />
-        <GraphLegend />
+        <Show when={!props.compact}>
+          <GraphLegend />
+        </Show>
       </div>
       <div class="graph-controls">{props.controls(graph)}</div>
-      <GraphLog entries={graph.snapshot().log} />
+      <Show when={!props.compact}>
+        <GraphLog entries={graph.snapshot().log} />
+      </Show>
     </div>
   );
 }
