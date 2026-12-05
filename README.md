@@ -4,12 +4,12 @@
 
 Documentation: [atemno.pages.dev](https://atemno.pages.dev)
 
-[![NPM](https://img.shields.io/npm/v/atemno.svg)](https://www.npmjs.com/package/atemno) [![JavaScript Style Guide](https://badgen.net/badge/code%20style/airbnb/ff5a5f?icon=airbnb)](https://github.com/airbnb/javascript)
+[![NPM](https://img.shields.io/npm/v/atemno.svg)](https://www.npmjs.com/package/atemno)
 
 ## Install
 
 ```bash
-npm install --save atemno
+npm install atemno
 ```
 
 ```bash
@@ -63,8 +63,8 @@ domain.set(greeting, 'Bonjour'); // logs "Bonjour, World!"
 
 ### Atoms
 
-An atom is the simplest unit of state. It holds one value, can be written to,
-and can be observed.
+An atom is the simplest unit of state. It describes one value that can be
+written to and observed.
 
 ```js
 import { atom } from 'atemno';
@@ -164,8 +164,9 @@ stop();
 
 `observe` returns a cleanup function. Call it to stop listening.
 
-Subscribing never calls the callback. It only runs on later changes. Read the
-current value with `domain.get` if you need it up front.
+Subscribing never calls the callback. It only runs on later changes, and never
+with a value equal to the last one it saw. Read the current value with
+`domain.get` if you need it up front.
 
 ```js
 const value = domain.get(message);
@@ -177,7 +178,8 @@ source is released once nothing else tracks it, and the weak observer ends with
 it. Removing a weak observer never releases anything.
 
 Both take `{ onError }` as a third argument, to handle that observer's errors
-instead of the domain's `onError`.
+instead of the domain's `onError`. It also receives errors from reading the
+source, such as a computed that throws.
 
 #### Batching writes
 
@@ -257,7 +259,8 @@ Use `$.peek(source)` to read a source without making it a dependency.
 
 #### Cleanups
 
-`$.onCleanup` registers work to run before the next recomputation.
+`$.onCleanup` registers work to run before the next recomputation, and when
+the domain releases the node.
 
 ```js
 const interval = atom('interval', 1000);
@@ -288,8 +291,10 @@ domain.set(shouldFail, false);
 domain.get(guarded); // "ok"
 ```
 
-Errors thrown inside an observer callback go to `onError` instead. Without an
-`onError` handler they are rethrown to the caller that triggered the write.
+An error thrown by an observer callback, or by the source an observer reads,
+goes to the domain's `onError` instead. Without an `onError` handler it is
+rethrown from the `set` that triggered it, after the other observers of that
+write have run. Reading with `domain.get` never calls `onError`.
 
 ### Proxy atoms
 
@@ -441,7 +446,8 @@ A node that nothing ever tracked is never released on its own. Reading and
 writing an atom without observing it keeps its value for the life of the
 domain.
 
-Release nodes yourself with `domain.destroyAtom` and `domain.destroyComputed`.
+Release nodes yourself with `domain.destroyAtom`, `domain.destroyLazyAtom`,
+`domain.destroyComputed` and `domain.destroyProducer`.
 Tear down the whole domain with `domain.destroy`. After that, reads and new
 subscriptions throw, and writes are ignored.
 
@@ -472,39 +478,40 @@ every read of it is `unknown`.
 
 ## API
 
-| Export                                      | Description                                       |
-| ------------------------------------------- | ------------------------------------------------- |
-| `atom(name, initialValue, isEqual?)`        | Describes a writable value.                       |
-| `lazyAtom(name, getInitialValue, isEqual?)` | Describes a writable value built on first read.   |
-| `computed(name, compute, isEqual?)`         | Describes a value derived from other sources.     |
-| `proxy(name, { get, set, isEqual? })`       | Describes a derived value that can be written.    |
-| `resource(name, compute, options?)`         | Describes a derived value that can be async.      |
-| `producer(name, initialValue, setup)`       | Describes a value fed from outside the domain.    |
-| `ResourceNotReadyError`                     | Thrown when reading a pending resource.           |
-| `toResult(source)`, `isPending(source)`     | Computeds describing a read, never throwing.      |
-| `isRefreshing(source)`                      | Whether a `keepPrevious` resource is rerunning.   |
-| `waitForNone`, `waitForAll`                 | Computeds combining several sources.              |
-| `waitForAny`, `waitForRace`                 | Computeds taking the first of several sources.    |
-| `action(callback)`                          | Describes a set of reads and writes.              |
-| `atomFactory(name, options)`                | Builds a cached atom per key.                     |
-| `computedFactory(name, options)`            | Builds a cached computed per key.                 |
-| `ReactiveDomain(options)`                   | Holds the state for a set of atoms and computeds. |
+| Export                                          | Description                                       |
+| ----------------------------------------------- | ------------------------------------------------- |
+| `atom(name, initialValue, isEqual?)`            | Describes a writable value.                       |
+| `lazyAtom(name, getInitialValue, isEqual?)`     | Describes a writable value built on first read.   |
+| `computed(name, compute, isEqual?)`             | Describes a value derived from other sources.     |
+| `proxy(name, { get, set, isEqual? })`           | Describes a derived value that can be written.    |
+| `resource(name, compute, options?)`             | Describes a derived value that can be async.      |
+| `producer(name, initialValue, setup, isEqual?)` | Describes a value fed from outside the domain.    |
+| `ResourceNotReadyError`                         | Thrown when reading a pending resource.           |
+| `toResult(source)`, `isPending(source)`         | Computeds describing a read, never throwing.      |
+| `isRefreshing(source)`                          | Whether a `keepPrevious` resource is rerunning.   |
+| `waitForNone`, `waitForAll`                     | Computeds combining several sources.              |
+| `waitForAny`, `waitForRace`                     | Computeds taking the first of several sources.    |
+| `action(callback)`                              | Describes a set of reads and writes.              |
+| `atomFactory(name, options)`                    | Builds a cached atom per key.                     |
+| `computedFactory(name, options)`                | Builds a cached computed per key.                 |
+| `ReactiveDomain(options)`                       | Holds the state for a set of atoms and computeds. |
 
 `ReactiveDomain` methods:
 
-| Method                      | Description                                                      |
-| --------------------------- | ---------------------------------------------------------------- |
-| `get(source)`               | Reads any source, initializing it if needed.                     |
-| `set(source, value)`        | Writes an atom or lazy atom, or passes a value to a proxy atom.  |
-| `reset(source)`             | Restores an atom's initial value, or makes a computed run again. |
-| `observe(source, callback)` | Subscribes to changes. Returns a cleanup function.               |
-| `observeWeak(source, cb)`   | Subscribes without keeping the source alive.                     |
-| `batch(callback)`           | Holds observers back until the callback returns.                 |
-| `getAction(action)`         | Binds an action to this domain.                                  |
-| `destroyAtom(source)`       | Releases one atom's node.                                        |
-| `destroyLazyAtom(source)`   | Releases one lazy atom's node.                                   |
-| `destroyComputed(source)`   | Releases one computed's, proxy atom's or resource's node.        |
-| `destroy()`                 | Tears down the domain.                                           |
+| Method                                    | Description                                                      |
+| ----------------------------------------- | ---------------------------------------------------------------- |
+| `get(source)`                             | Reads any source, initializing it if needed.                     |
+| `set(source, value)`                      | Writes an atom or lazy atom, or passes a value to a proxy atom.  |
+| `reset(source)`                           | Restores an atom's initial value, or makes a computed run again. |
+| `observe(source, callback, options?)`     | Subscribes to changes. Returns a cleanup function.               |
+| `observeWeak(source, callback, options?)` | Subscribes without keeping the source alive.                     |
+| `batch(callback)`                         | Holds observers back until the callback returns.                 |
+| `getAction(action)`                       | Binds an action to this domain.                                  |
+| `destroyAtom(source)`                     | Releases one atom's node.                                        |
+| `destroyLazyAtom(source)`                 | Releases one lazy atom's node.                                   |
+| `destroyComputed(source)`                 | Releases one computed's, proxy atom's or resource's node.        |
+| `destroyProducer(source)`                 | Stops a producer and releases its node.                          |
+| `destroy()`                               | Tears down the domain.                                           |
 
 ## React
 
@@ -564,7 +571,7 @@ function Counter() {
 }
 ```
 
-`useAtomValue` reads an atom or a lazy atom. `useComputedValue` reads a computed
+`useAtomValue` reads an atom, lazy atom or proxy atom. `useComputedValue` reads a computed
 and evaluates it if nothing has yet. Both rerender on change, including changes
 made outside React.
 
