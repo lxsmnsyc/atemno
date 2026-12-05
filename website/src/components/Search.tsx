@@ -173,7 +173,7 @@ export default function Search(): JSX.Element {
                 }
               }}
             />
-            <kbd>Esc</kbd>
+            <kbd class="kbd">Esc</kbd>
           </div>
           <CommandOptions class="search-results">
             {() => (

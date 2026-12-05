@@ -18,6 +18,8 @@ interface Example {
   imports: string[];
   /** Runs as written, with the imports in scope and `console` captured. */
   source: string;
+  /** A snippet shown as written, with no output. It is not run. */
+  display?: string;
 }
 
 const EXAMPLES: Example[] = [
@@ -91,6 +93,37 @@ alice.set(theme, 'dark');
 console.log('alice sees', alice.get(theme));
 console.log('bob sees', bob.get(theme));`,
   },
+  {
+    id: 'react',
+    label: 'React',
+    description:
+      'Hooks read sources through the nearest domain. Devtools lists every live node.',
+    imports: [],
+    source: '',
+    display: `import { atom, computed } from 'atemno';
+import { AtemnoDomain, useAtomState, useComputedValue } from 'atemno/react';
+
+const count = atom('count', 0);
+const double = computed('double', $ => $.get(count) * 2);
+
+function Counter() {
+  const [value, setValue] = useAtomState(count);
+  const doubled = useComputedValue(double);
+  return (
+    <button onClick={() => setValue(v => v + 1)}>
+      {value} doubled is {doubled}
+    </button>
+  );
+}
+
+export function App() {
+  return (
+    <AtemnoDomain devtools={import.meta.env.DEV}>
+      <Counter />
+    </AtemnoDomain>
+  );
+}`,
+  },
 ];
 
 function format(value: unknown): string {
@@ -109,6 +142,15 @@ export async function renderShowcase(root: string): Promise<ShowcaseExample[]> {
   );
 
   return EXAMPLES.map(example => {
+    if (example.display !== undefined) {
+      return {
+        id: example.id,
+        label: example.label,
+        description: example.description,
+        input: codeFrame(highlight(example.display, 'tsx'), 'Code'),
+        output: '',
+      };
+    }
     const lines: string[] = [];
     const capture = {
       log: (...values: unknown[]) => {

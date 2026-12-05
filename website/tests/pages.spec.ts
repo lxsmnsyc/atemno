@@ -52,7 +52,7 @@ test('the home page, the explorer and the 404 page render cleanly', async ({
 
   await page.goto('/');
   await expect(page.locator('.hero-title')).toBeVisible();
-  await expect(page.locator('.graph-view')).toBeVisible();
+  await expect(page.locator('.hero .graph-view')).toBeVisible();
 
   await page.goto('/explorer');
   await expect(page.locator('h1')).toHaveText('Watch the graph work');

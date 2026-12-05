@@ -39,7 +39,10 @@ function isButton(control: ScenarioControl): boolean {
 }
 
 /** Draws a scenario's graph with the controls it describes. */
-export function graphScenario(scenario: Scenario): Component {
+export function graphScenario(
+  scenario: Scenario,
+  options: { compact?: boolean } = {},
+): Component {
   return function GraphScenario(): JSX.Element {
     const rows = scenario.controls.filter(control => !isButton(control));
     const buttons = scenario.controls.filter(isButton);
@@ -53,6 +56,7 @@ export function graphScenario(scenario: Scenario): Component {
           observe: scenario.observe,
         })}
         layout={scenario.layout}
+        compact={options.compact}
         controls={graph => (
           <>
             <For each={rows}>
@@ -95,6 +99,8 @@ export function graphScenario(scenario: Scenario): Component {
                 {control => (
                   <button
                     type="button"
+                    class="button"
+                    data-size="sm"
                     onClick={() => {
                       if (control.kind === 'write') {
                         graph.write(control.source, control.value);

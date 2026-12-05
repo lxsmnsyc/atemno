@@ -60,27 +60,26 @@ export default function Explorer(): JSX.Element {
         title="Explorer"
         description="Live reactive graphs running on atemno. Write atoms and watch what recomputes, what waits, and what gets released."
       />
-      <header class="explorer-header">
-        <p class="docs-eyebrow">Explorer</p>
+      <header class="tile explorer-header">
         <h1>Watch the graph work</h1>
-        <p class="docs-lead">
-          Each graph below is a real <code>ReactiveDomain</code>. Every computed
-          records what it read and whether its result changed, and the colors
-          come straight from those records. Nothing here reads a computed to
-          draw it, so laziness looks exactly like it behaves.
+        <p class="lead">
+          Each graph is a real <code>ReactiveDomain</code>. Every computed
+          records what it read and whether its result changed, and the states
+          come straight from those records. Nothing reads a computed to draw it,
+          so laziness looks exactly like it behaves.
         </p>
         <GraphLegend />
       </header>
 
       <TabGroup<string>
-        class="explorer-tabs"
+        class="tile explorer-tabs"
         horizontal={true}
         defaultValue="cart"
       >
-        <TabList class="showcase-tabs" aria-label="Scenario">
+        <TabList class="pills" data-thumb="" aria-label="Scenario">
           <For each={SCENARIOS}>
             {scenario => (
-              <Tab class="showcase-tab" value={scenario.id}>
+              <Tab class="pill" value={scenario.id}>
                 {scenario.label}
               </Tab>
             )}

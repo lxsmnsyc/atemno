@@ -1,6 +1,7 @@
 import type { JSX } from '@solidjs/web';
 import { type Component, Show, createSignal } from 'solid-js';
 import { Tab, TabGroup, TabList, TabPanel } from 'terracotta/tabs';
+import CopyButton from './CopyButton';
 import { ResetIcon } from './Icons';
 
 export interface DemoProps {
@@ -29,18 +30,24 @@ export default function Demo(props: DemoProps): JSX.Element {
       >
         <div class="demo-toolbar">
           <span class="demo-title">{props.title}</span>
-          <TabList class="demo-tablist" aria-label={`${props.title} demo`}>
-            <Tab class="demo-tab" value="preview">
+          <TabList
+            class="pills"
+            data-thumb=""
+            aria-label={`${props.title} demo`}
+          >
+            <Tab class="pill" value="preview">
               Preview
             </Tab>
-            <Tab class="demo-tab" value="code">
+            <Tab class="pill" value="code">
               Code
             </Tab>
           </TabList>
           <div class="demo-tools">
             <button
               type="button"
-              class="demo-tool"
+              class="button"
+              data-variant="quiet"
+              data-size="sm"
               title="Start the example over with a fresh domain"
               onClick={() => {
                 setKey(value => value + 1);
@@ -49,9 +56,7 @@ export default function Demo(props: DemoProps): JSX.Element {
               <ResetIcon />
               Restart
             </button>
-            <button type="button" class="demo-tool copy-button" data-copy>
-              Copy
-            </button>
+            <CopyButton />
           </div>
         </div>
         <TabPanel class="demo-panel demo-preview" value="preview">
