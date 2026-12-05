@@ -3,6 +3,7 @@ import { language as css } from '@twinkleplop/css';
 import { language as json } from '@twinkleplop/json';
 import { language as tsx } from '@twinkleplop/tsx';
 import { language as typescript } from '@twinkleplop/typescript';
+import { COPY_BUTTON } from './copy-button.ts';
 
 type Highlighter = (code: string) => string;
 
@@ -48,7 +49,7 @@ export function codeFrame(html: string, label: string): string {
     '<div class="code-block">',
     '<div class="code-header">',
     `<span class="code-label">${escapeHTML(label)}</span>`,
-    '<button type="button" class="copy-button" data-copy aria-label="Copy code">Copy</button>',
+    COPY_BUTTON,
     '</div>',
     html,
     '</div>',

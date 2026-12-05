@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
 
+test('the header button opens search with results', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Search docs' }).click();
+  await page.getByPlaceholder('Search the docs').fill('observe');
+  await expect(page.locator('.search-result').first()).toBeVisible();
+});
+
 test('search finds a page and opens it', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('/');

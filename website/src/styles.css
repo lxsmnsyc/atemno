@@ -750,65 +750,7 @@ pre.twinkleplop {
   font: 400 12px var(--font-mono);
 }
 
-/* The copy button of a code block. It is text in the Markdown, so the icon is drawn here. */
-
-.copy-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 14px 0 10px;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--ink);
-  color: var(--on-ink);
-  font: 600 13px var(--font-sans);
-  cursor: pointer;
-  transition:
-    transform var(--duration-fast) var(--ease),
-    background-color var(--duration-fast),
-    color var(--duration-fast);
-}
-
-.copy-button::before {
-  content: '';
-  width: 16px;
-  height: 16px;
-  background: currentColor;
-  mask: var(--icon-copy) center / contain no-repeat;
-}
-
-.copy-button:hover {
-  transform: translateY(-1px);
-}
-
-.copy-button:active {
-  transform: scale(0.94);
-}
-
-.copy-button[data-state='done'] {
-  background: var(--accent-fill);
-  color: var(--on-accent);
-}
-
-.copy-button[data-state='done']::before {
-  mask-image: var(--icon-check);
-}
-
-.copy-button[data-state='failed'] {
-  background: var(--danger);
-  color: var(--on-danger);
-}
-
-.copy-button[data-state='failed']::before {
-  mask-image: var(--icon-x);
-}
-
 @media (pointer: coarse) {
-  .copy-button {
-    min-height: 44px;
-  }
-
   .code-header {
     height: 52px;
   }
@@ -819,9 +761,6 @@ pre.twinkleplop {
 }
 
 :root {
-  --icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E");
-  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
-  --icon-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m15 9-6 6M9 9l6 6'/%3E%3C/svg%3E");
   --icon-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11'/%3E%3C/svg%3E");
 }
 
@@ -1457,6 +1396,42 @@ pre.twinkleplop {
   padding: 8px;
   overflow-y: auto;
   list-style: none;
+}
+
+/* The accent row glides to the active result. Rows sit above it. */
+.search-results {
+  position: relative;
+}
+
+.search-glide {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  left: 8px;
+  height: var(--glide-h, 0);
+  border-radius: var(--radius-row);
+  background: var(--accent-fill);
+  pointer-events: none;
+  transform: translateY(var(--glide-y, 0));
+}
+
+.search-glide[data-ready] {
+  /* Only the position animates. The height snaps. */
+  transition: transform var(--duration) var(--ease);
+}
+
+.search-results > .search-result {
+  position: relative;
+}
+
+.search-results[data-glide] > .search-result[tc-active] {
+  background: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-glide[data-ready] {
+    transition: none;
+  }
 }
 
 .search-result {

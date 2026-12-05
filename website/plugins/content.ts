@@ -5,6 +5,7 @@ import markedFootnote from 'marked-footnote';
 import type { Plugin, ViteDevServer } from 'vite';
 import { parse as parseYAML } from 'yaml';
 import { SIDEBAR } from '../src/content/sidebar.ts';
+import { COPY_BUTTON } from './copy-button.ts';
 import { codeFrame, escapeHTML, highlight } from './highlight.ts';
 import { renderShowcase } from './showcase.ts';
 
@@ -225,7 +226,7 @@ function createRenderer(file: string, headings: Heading[]): Marked {
             '<div class="code-block code-group">',
             '<div class="code-header">',
             `<div class="code-tabs">${tabs.join('')}</div>`,
-            '<button type="button" class="copy-button" data-copy aria-label="Copy code">Copy</button>',
+            COPY_BUTTON,
             '</div>',
             ...panels,
             '</div>',
@@ -314,7 +315,8 @@ async function renderDoc(source: string, file: string): Promise<RenderedDoc> {
   // The matches are collected before the first await. Docs render
   // concurrently, and stepping the shared regex with `exec` across awaits
   // lets another doc reset its `lastIndex` midway, repeating sections.
-  for (const found of [...body.matchAll(DEMO_BLOCK)]) {
+  // `matchAll` steps its own copy of the regex.
+  for (const found of body.matchAll(DEMO_BLOCK)) {
     const prose = body.slice(cursor, found.index);
     if (prose.trim()) {
       blocks.push({ type: 'html', html: await marked.parse(prose) });
@@ -379,7 +381,7 @@ async function toMarkdown(source: string, file: string): Promise<string> {
   const body = source.slice(match[0].length);
   let markdown = '';
   let cursor = 0;
-  for (const found of [...body.matchAll(DEMO_BLOCK)]) {
+  for (const found of body.matchAll(DEMO_BLOCK)) {
     markdown += body.slice(cursor, found.index);
     const demoSource = await readFile(demoPath(found[1]), 'utf8');
     markdown += `${found[2].trim()}\n\n\`\`\`ts title="${found[1]}.ts"\n${demoSource.trimEnd()}\n\`\`\`\n`;

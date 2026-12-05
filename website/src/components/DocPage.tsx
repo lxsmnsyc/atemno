@@ -5,7 +5,7 @@ import { placeCodeTabThumbs } from '../lib/code-tabs';
 import { REPOSITORY_URL } from '../lib/ui';
 import Demo from './Demo';
 import DocsNav from './DocsNav';
-import { GithubIcon } from './Icons';
+import { FileIcon, GithubIcon } from './Icons';
 import PageMeta from './PageMeta';
 
 export interface DocMeta {
@@ -144,6 +144,16 @@ export default function DocPage(props: {
             >
               <GithubIcon />
               Edit this page
+            </a>
+            <a
+              class="edit-link"
+              href={`/docs/${props.doc.slug}.md`}
+              type="text/markdown"
+              target="_blank"
+              rel="noopener"
+            >
+              <FileIcon />
+              View as Markdown
             </a>
           </div>
           <h1>{props.doc.title}</h1>

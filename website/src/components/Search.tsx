@@ -1,7 +1,14 @@
 import { useNavigate } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import type MiniSearch from 'minisearch';
-import { For, Show, createMemo, createSignal, onSettled } from 'solid-js';
+import {
+  For,
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+  onSettled,
+} from 'solid-js';
 import {
   Command,
   CommandInput,
@@ -24,6 +31,67 @@ interface Result {
   page: string;
   heading: string;
   text: string;
+}
+
+/**
+ * The accent row behind the active result. It is one element that moves to
+ * the active option with a CSS transition on `transform`, so arrow keys and
+ * the pointer glide it from where it is. The transition starts after the
+ * first placement, so it does not slide in when the dialog opens.
+ */
+function SearchGlide(): JSX.Element {
+  let glide: HTMLLIElement | undefined;
+
+  function placeGlide(): void {
+    const list = glide?.parentElement;
+    if (!glide || !list) {
+      return;
+    }
+    const active = list.querySelector<HTMLElement>('.search-result[tc-active]');
+    if (!active) {
+      glide.style.opacity = '0';
+      list.removeAttribute('data-glide');
+      return;
+    }
+    glide.style.opacity = '';
+    list.setAttribute('data-glide', '');
+    list.style.setProperty('--glide-y', `${active.offsetTop}px`);
+    list.style.setProperty('--glide-h', `${active.offsetHeight}px`);
+    if (!glide.hasAttribute('data-ready')) {
+      const element = glide;
+      requestAnimationFrame(() => {
+        element.setAttribute('data-ready', '');
+      });
+    }
+  }
+
+  onSettled(() => {
+    const list = glide?.parentElement;
+    if (!list) {
+      return;
+    }
+    const observer = new MutationObserver(placeGlide);
+    observer.observe(list, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ['tc-active'],
+    });
+    placeGlide();
+    return () => {
+      observer.disconnect();
+    };
+  });
+
+  return (
+    <li
+      ref={element => {
+        glide = element;
+      }}
+      class="search-glide"
+      role="presentation"
+      aria-hidden="true"
+    />
+  );
 }
 
 const MAX_RESULTS = 12;
@@ -106,8 +174,18 @@ export default function Search(): JSX.Element {
 
   function open(): void {
     setSearchOpen(true);
-    void loadIndex().then(setIndex);
   }
+
+  // The header button, the 404 page and the shortcuts all open search
+  // through `searchOpen`, so the index loads here, on the first open.
+  createEffect(
+    () => searchOpen(),
+    isOpen => {
+      if (isOpen) {
+        void loadIndex().then(setIndex);
+      }
+    },
+  );
 
   onSettled(() => {
     function onKeyDown(event: KeyboardEvent): void {
@@ -178,6 +256,7 @@ export default function Search(): JSX.Element {
           <CommandOptions class="search-results">
             {() => (
               <>
+                <SearchGlide />
                 <For each={results()}>
                   {result => (
                     <CommandOption class="search-result" value={result}>
