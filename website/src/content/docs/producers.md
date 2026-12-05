@@ -1,6 +1,7 @@
 ---
 title: Producers
 description: A producer is a read-only source fed from outside the domain, such as a timer, an event or a socket. It subscribes while something tracks it and stops once it is released.
+type: concept
 ---
 
 ## Creating one
@@ -41,3 +42,10 @@ A producer has no `domain.set`. Only its own `set` writes it. `domain.reset` put
 ## Errors
 
 An error thrown by `setup` or by the stop function goes to the domain's `onError`.
+
+## Related
+
+- [Observing](./observing.md)
+- [Node lifetime](./node-lifetime.md)
+- [React hooks](./react-hooks.md#producers)
+- [API reference](./api.md)

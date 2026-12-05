@@ -1,6 +1,7 @@
 ---
 title: How updates propagate
 description: A write marks what depends on it. Observed computeds catch up during the write. Everything else waits until something reads it.
+type: concept
 ---
 
 ## A write only marks
@@ -52,3 +53,10 @@ domain.batch(() => {
 ## Reading the graph
 
 The [explorer](/explorer) has these scenarios and two more, with a log of every write, run and release.
+
+## Related
+
+- [Computeds](./computeds.md)
+- [Observing](./observing.md)
+- [Dynamic dependencies](./dynamic-dependencies.md)
+- [Actions](./actions.md)

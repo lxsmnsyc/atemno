@@ -1,6 +1,7 @@
 ---
 title: Actions
 description: An action groups reads and writes behind one function. Like an atom, it is a description until a domain binds it.
+type: concept
 ---
 
 ## Creating and binding
@@ -36,3 +37,9 @@ An action runs in a [batch](./propagation.md#batching-writes). Each `$.set` take
 ## Actions are not transactions
 
 If an action throws halfway, the writes before the throw stay made, and observers are still called for them. Check first, then write, as `transfer` does.
+
+## Related
+
+- [Propagation](./propagation.md#batching-writes)
+- [Proxy atoms](./proxy-atoms.md)
+- [React hooks](./react-hooks.md#resetting-and-actions)

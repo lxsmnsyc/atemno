@@ -1,6 +1,7 @@
 ---
 title: Resources
 description: A resource is a computed whose computation can return a promise. Reading it while the promise is pending throws a ResourceNotReadyError, so a caller can wait or show something else.
+type: concept
 ---
 
 ## Creating one
@@ -47,7 +48,7 @@ try {
 }
 ```
 
-`domain.get(toResult(user))` does the same without the `try`. It is described below.
+`domain.get(toResult(user))` does the same without the `try`. See [async helpers](./async-helpers.md).
 
 ## Only reads before the first await are tracked
 
@@ -123,29 +124,15 @@ domain.observe(toResult(user), result => render(result));
 
 ## Waiting on several
 
-The helpers take sources and return a computed, which you read like any other: `$.get`, `domain.get` or `useComputedValue`.
-
-| Helper                 | Holds                                          | Pending while                    | Throws                                  |
-| ---------------------- | ---------------------------------------------- | -------------------------------- | --------------------------------------- |
-| `toResult(source)`     | `{ type, value }` or `{ type, request }`       | never, it reports it             | never                                   |
-| `isPending(source)`    | whether the source is pending                  | never, it reports it             | never                                   |
-| `isRefreshing(source)` | whether a `keepPrevious` resource is rerunning | never, it reports it             | never                                   |
-| `waitForNone(sources)` | one result per source                          | never, it reports it             | never                                   |
-| `waitForAll(sources)`  | every value                                    | any is pending                   | an `AggregateError` if any failed       |
-| `waitForAny(sources)`  | the first value, in list order, that resolved  | none resolved and any is pending | an `AggregateError` if all failed       |
-| `waitForRace(sources)` | the first outcome, in list order, that settled | all are pending                  | the error, if that outcome is a failure |
-
-```ts
-import { computed, waitForAll } from 'atemno';
-
-const profile = computed<string>('profile', $ => {
-  const [owner, prefs] = $.get(waitForAll([account, settings]));
-  return `${owner.name} (${prefs.theme})`;
-});
-```
-
-Each call with the same sources returns the same description, named after them, such as `waitForAll(resource:account, resource:settings)`. That keeps it cheap to call during render and readable in the devtools graph.
+`waitForAll`, `waitForAny`, `waitForRace`, `waitForNone`, `toResult`, `isPending` and `isRefreshing` combine resources into one computed. See [async helpers](./async-helpers.md).
 
 ## In React
 
 `useComputedValue` suspends while a resource is pending, so the nearest `Suspense` boundary shows its fallback, and a rejection goes to the nearest error boundary. See [React hooks](./react-hooks.md#resources-and-suspense).
+
+## Related
+
+- [Async helpers](./async-helpers.md)
+- [React hooks](./react-hooks.md#resources-and-suspense)
+- [Producers](./producers.md)
+- [API reference](./api.md)

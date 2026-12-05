@@ -1,7 +1,13 @@
 ---
 title: Quick start
 description: Install atemno, describe some state, give it a domain, and watch it change.
+type: tutorial
 ---
+
+## Before you start
+
+- Node 20 or later.
+- A TypeScript or `.js` project that can import ES modules.
 
 ## Install
 
@@ -72,8 +78,9 @@ Subscribing does not call the callback. It runs on the next change.
 One atom, one domain. The buttons call `domain.set` and `domain.reset`.
 :::
 
-## Next
+## Next steps
 
 - The [mental model](./mental-model.md) explains the split between descriptions and domains.
 - [React](./react.md) covers the binding.
 - The [API reference](./api.md) lists everything.
+- The [glossary](./glossary.md) defines the terms, and [troubleshooting](./troubleshooting.md) covers common symptoms.
