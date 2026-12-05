@@ -1,6 +1,6 @@
 {
   "name": "atemno",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": false,
   "description": "Fine-grained local-global state management library",
   "keywords": [
