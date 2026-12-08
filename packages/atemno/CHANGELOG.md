@@ -1,5 +1,11 @@
 # atemno
 
+## 0.2.3
+
+### Patch Changes
+
+- c179407: The documentation moved to https://atemno.pages.dev. The README now links to it. Links to https://atemno.vercel.app redirect there.
+
 ## 0.2.2
 
 ### Patch Changes
